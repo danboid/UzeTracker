@@ -9,7 +9,10 @@ MCU = atmega644
 TARGET = $(GAME).elf
 CC = avr-gcc
 INFO = ../gameinfo.properties
+## packrom: the Uzebox tree's bin/ (built by the top-level make) if it is there,
+## otherwise whatever packrom is on the PATH. Override with: make PACKROM=/path/to/packrom
 UZEBIN_DIR = ../../../bin/
+PACKROM ?= $(if $(wildcard $(UZEBIN_DIR)packrom),$(UZEBIN_DIR)packrom,packrom)
 
 ## Kernel settings
 KERNEL_DIR = ../../../kernel
@@ -101,7 +104,7 @@ $(TARGET): $(OBJECTS)
 	avr-objdump -h -S $< > $@
 
 %.uze: $(TARGET)
-	-$(UZEBIN_DIR)packrom $(GAME).hex $@ $(INFO)
+	$(PACKROM) $(GAME).hex $@ $(INFO)
 
 ## Conditional setting based on whether avr-size supports -C
 ifeq ($(shell avr-size --help | grep '\-C' >/dev/null && echo yes ),yes)
