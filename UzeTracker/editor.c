@@ -244,13 +244,11 @@ void draw_panel(void){
 	}
 
 	/* current patch */
-	char name[INST_NAMELEN+1];
 	u8 h[INST_STREAM];
 	sr_read(inst_addr(cur_inst),h,INST_STREAM);
-	memcpy(name,&h[INST_NAME],INST_NAMELEN); name[INST_NAMELEN]=0;
 	ui_hex2(58,1,cur_inst,0);
 	ui_puts_P(70,1,h[INST_TYPE]==0?PSTR("WAVE "):h[INST_TYPE]==1?PSTR("NOISE"):PSTR("PCM! "),INV);
-	ui_putsn(52,2,name,INST_NAMELEN,0);
+	ui_putsn(52,2,(const char*)&h[INST_NAME],INST_NAMELEN,0);
 	ui_dec(57,3,h[INST_LEN]>=2?(h[INST_LEN]-2)/3:0,2,0);
 	ui_putsn(66,3,song_name,13,0);
 	toggle_txt(52,4,PSTR("MULTI"),multikey);
@@ -294,7 +292,7 @@ void draw_pattern(void){
 			else { ui_putc(x,y,nn[0],0); ui_putc(x+1,y,nn[1],0); ui_putc(x+2,y,nn[2],0); }
 			if(cl[1]) ui_hex2(x+4,y,cl[1]-1,0); else ui_puts_P(x+4,y,PSTR(".."),0);
 			if(cl[2]==0 && cl[3]==0) ui_puts_P(x+7,y,PSTR("..."),0);
-			else { ui_putc(x+7,y,pgm_read_byte(&PSTR("0123456789ABCDEF")[cl[2]&15]),0); ui_hex2(x+8,y,cl[3],0); }
+			else { ui_putc(x+7,y,pgm_read_byte(&hexd[cl[2]&15]),0); ui_hex2(x+8,y,cl[3],0); }
 		}
 		ui_putc(51,y,CH_V,0);
 	}
@@ -307,16 +305,14 @@ void draw_pattern(void){
 }
 
 void draw_instlist(void){
-	char name[INST_NAMELEN+1];
 	for(u8 r=0;r<PAT_VIS;r++){
 		u8 y=PAT_Y0+r;
 		s16 i=(s16)cur_inst+r-(PAT_CY-PAT_Y0);
 		ui_fill(52,y,28,' ',0);
 		if(i<0 || i>=MAX_INST) continue;
-		sr_read(inst_addr(i)+INST_NAME,name,INST_NAMELEN); name[INST_NAMELEN]=0;
 		ui_putc(52,y,i==cur_inst?'>':' ',0);
 		ui_hex2(53,y,i,0);
-		ui_putsn(56,y,name,INST_NAMELEN,0);
+		ui_inst_name(56,y,i);
 	}
 }
 
@@ -760,11 +756,10 @@ void editor_key(const kev_t* ev){
 /*---------------------------------------------------------------------------
  * Mouse
  *-------------------------------------------------------------------------*/
-static void hotspot(u8 id,u8 x,u8 btn){
+static void hotspot(u8 id,bool first,u8 btn){
 	if(id<=HS_TEMPO || id==HS_OCT || id==HS_STEP || id==HS_INST || id==HS_RESTART){
 		/* "-+" buttons: first char decrements; right button = x10 */
-		u8 base = id==HS_OCT?26:id==HS_STEP?36:id==HS_INST?60:13;
-		s8 dir = (id==HS_RESTART) ? (btn==MB_RIGHT?-1:1) : (x==base?-1:1);
+		s8 dir = (id==HS_RESTART) ? (btn==MB_RIGHT?-1:1) : (first?-1:1);
 		change_value(id,(btn==MB_RIGHT && id!=HS_RESTART)?dir*10:dir);
 		return;
 	}
@@ -791,7 +786,7 @@ void editor_mouse(u8 pressed){
 	if(y>=1 && y<=5){
 		for(u8 i=0;i<sizeof(hots)/sizeof(hot_t);i++){
 			u8 hx=pgm_read_byte(&hots[i].x), hy=pgm_read_byte(&hots[i].y), hw=pgm_read_byte(&hots[i].w);
-			if(y==hy && x>=hx && x<hx+hw){ hotspot(pgm_read_byte(&hots[i].id),x,pressed); return; }
+			if(y==hy && x>=hx && x<hx+hw){ hotspot(pgm_read_byte(&hots[i].id),x==hx,pressed); return; }
 		}
 		return;
 	}

@@ -32,12 +32,7 @@ static u8 n_cmds(void){
 	return len>=2 ? (len-2)/3 : 0;
 }
 
-static void set_len(u8 n){
-	u32 a=inst_addr(cur_inst);
-	sr_wr(a+INST_LEN,n*3+2);
-	sr_wr(a+INST_STREAM+n*3,0);
-	sr_wr(a+INST_STREAM+n*3+1,PATCH_END);
-}
+static void set_len(u8 n){ inst_set_len(inst_addr(cur_inst),n); }
 
 static void cmd_get(u8 k,u8* c){ sr_read(inst_addr(cur_inst)+INST_STREAM+k*3,c,3); }
 static void cmd_put(u8 k,const u8* c){ sr_write(inst_addr(cur_inst)+INST_STREAM+k*3,c,3); }
@@ -58,16 +53,13 @@ static void cmd_delete(u8 k){
 }
 
 void patched_draw(void){
-	char name[INST_NAMELEN+1];
-	u32 a=inst_addr(cur_inst);
-	sr_read(a+INST_NAME,name,INST_NAMELEN); name[INST_NAMELEN]=0;
-	u8 type=sr_rd(a+INST_TYPE);
+	u8 type=sr_rd(inst_addr(cur_inst)+INST_TYPE);
 	u8 n=n_cmds();
 
 	ui_clear_rows(7,1);
 	ui_puts_P(1,7,PSTR("PATCH"),0);
 	ui_hex2(7,7,cur_inst,0);
-	ui_putsn(10,7,name,INST_NAMELEN,0);
+	ui_inst_name(10,7,cur_inst);
 	ui_puts_P(33,7,type==0?PSTR("WAVE "):type==1?PSTR("NOISE"):PSTR("PCM  "),INV);
 	ui_puts_P(40,7,edit_mode?PSTR(" EDIT "):PSTR(" PLAY "),edit_mode?INV:0);
 	ui_puts_P(47,7,PSTR("TAB:type ALT+N:name INS/DEL =/-"),0);
@@ -109,7 +101,7 @@ void rename_inst(void){
 	sr_read(a+INST_NAME,name,INST_NAMELEN); name[INST_NAMELEN]=0;
 	ui_status_P(PSTR("PATCH NAME:"));
 	if(text_input(13,24,name,INST_NAMELEN,false)){
-		char nb[INST_NAMELEN]; memset(nb,0,sizeof(nb)); strncpy(nb,name,INST_NAMELEN);
+		char nb[INST_NAMELEN]; strncpy(nb,name,INST_NAMELEN);
 		sr_write(a+INST_NAME,nb,INST_NAMELEN);
 	}
 	redraw|=RD_SCREEN|RD_PANEL;

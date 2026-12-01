@@ -31,11 +31,18 @@ static void put(u8 b){
 	ex_len++;
 }
 
+/* MIDI variable-length number into out[], returns its length */
+static u8 varlen(u8* out,u16 v){
+	u8 t[3], m=0, k=0;
+	t[m++]=v&0x7f;
+	while(v>>=7) t[m++]=(v&0x7f)|0x80;
+	while(m) out[k++]=t[--m];
+	return k;
+}
+
 static void put_varlen(u16 v){
-	u8 b[3]; u8 n=0;
-	b[n++]=v&0x7f;
-	while(v>>=7) b[n++]=(v&0x7f)|0x80;
-	while(n) put(b[--n]);
+	u8 b[3], n=varlen(b,v);
+	for(u8 i=0;i<n;i++) put(b[i]);
 }
 
 static void ev_begin(u8 status){
@@ -58,15 +65,18 @@ void export_ctrl(u8 ch,u8 ctrl,u8 val){
 	ev_begin(0xb0|ch); put(ctrl); put(val&0x7f);
 }
 
-static void put_marker(char c){
+static void put_meta(u8 type){
 	put_varlen(ex_delta); ex_delta=0;
-	put(0xff); put(0x06); put(0x01); put(c);
+	put(0xff); put(type);
+}
+
+static void put_marker(char c){
+	put_meta(0x06); put(0x01); put(c);
 }
 
 void export_end(void){
 	if(ex_done) return;
-	put_varlen(ex_delta); ex_delta=0;
-	put(0xff); put(0x2f);
+	put_meta(0x2f);
 	ex_done=true;
 }
 
@@ -135,10 +145,9 @@ u16 export_render(void){
 		u16 d=0, x=loop_x; u8 b, n=0;
 		do{ b=sr_rd(A_SCRATCH+x+n); d=(d<<7)|(b&0x7f); n++; }while(b&0x80);
 		u8 ins[16]; u8 k=0;
-		u16 a=loop_a, r=d-a;
-		{ u8 t[3]; u8 m=0; t[m++]=a&0x7f; while(a>>=7) t[m++]=(a&0x7f)|0x80; while(m) ins[k++]=t[--m]; }
+		k=varlen(ins,loop_a);
 		ins[k++]=0xff; ins[k++]=0x06; ins[k++]=0x01; ins[k++]='S';
-		{ u8 t[3]; u8 m=0; t[m++]=r&0x7f; while(r>>=7) t[m++]=(r&0x7f)|0x80; while(m) ins[k++]=t[--m]; }
+		k+=varlen(&ins[k],d-loop_a);
 		/* shift tail right by k-n bytes (from the end) */
 		s8 shift=k-n;
 		if(ex_len+shift>=SCRATCH_SIZE) return 0;

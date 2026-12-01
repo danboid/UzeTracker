@@ -73,6 +73,12 @@ u8 ui_puts_P(u8 x,u8 y,const char* s,u8 inv){
 	return x;
 }
 
+void ui_inst_name(u8 x,u8 y,u8 i){
+	char nm[INST_NAMELEN];
+	sr_read(inst_addr(i)+INST_NAME,nm,INST_NAMELEN);
+	ui_putsn(x,y,nm,INST_NAMELEN,0);
+}
+
 void ui_putsn(u8 x,u8 y,const char* s,u8 n,u8 inv){
 	while(n--){
 		char c=*s;
@@ -81,7 +87,7 @@ void ui_putsn(u8 x,u8 y,const char* s,u8 n,u8 inv){
 	}
 }
 
-static const char hexd[] PROGMEM = "0123456789ABCDEF";
+const char hexd[] PROGMEM = "0123456789ABCDEF";
 
 void ui_hex2(u8 x,u8 y,u8 v,u8 inv){
 	ui_putc(x,y,pgm_read_byte(&hexd[v>>4]),inv);

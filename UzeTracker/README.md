@@ -138,7 +138,7 @@ export plays exactly like the tracker.
 
 ## Demo song and default patches
 
-`sd/` (in the zip) holds the files for the root of the SD card:
+`sd/` holds the files for the root of the SD card:
 
 * `PATCHES.INC` is the default patch bank, loaded automatically at start-up. 00-09 are the
   demo song's patches (tremolo lead, twang and echo guitar, bass, organ pad, kick, snare,
@@ -233,8 +233,13 @@ make
 `uzetracker.x` (a copy of the avr5 linker script) puts the 20KB mode 80 code tiles at
 0xA000-0xEFFF, ending exactly where Bootloader 5 starts, so no 512-byte alignment padding
 is lost; all other code and data must fit below 0xA000 (the linker reports any overflow).
-Currently 40,534 of those 40,960 bytes are used. Other size measures: LTO,
-`-mcall-prologues`, `--sort-section=alignment` and the kernel's `SONG_PLAYER=0`.
+With avr-gcc 7.3 about 40,100 of those 40,960 bytes are used. avr-gcc 5.4 (the
+Debian/Ubuntu `gcc-avr` package on older releases) makes code roughly 350 bytes bigger, which
+still fits. Other size measures: LTO, `-mcall-prologues`, `--sort-section=alignment` and the
+kernel's `SONG_PLAYER=0`.
+
+Don't add `-mrelax`: the linker would also shorten `call` to `rcall` inside the kernel's
+cycle-counted video and audio code, even though that code is assembled without it.
 
 ## Kernel changes (`uzebox-kernel.patch`)
 

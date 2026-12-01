@@ -14,8 +14,15 @@ void inst_default(u8 i){
 	buf[INST_TYPE]=0;
 	buf[INST_LEN]=2;
 	sr_write(a,buf,sizeof(buf));
-	sr_wr(a+INST_STREAM,0);
-	sr_wr(a+INST_STREAM+1,PATCH_END);
+	inst_set_len(a,0);
+}
+
+/* stream of n commands: set the length and write the <0,PATCH_END> tail */
+void inst_set_len(u32 a,u8 n){
+	static const u8 tail[2] PROGMEM={0,PATCH_END};
+	u8 t[2]; memcpy_P(t,tail,2);
+	sr_wr(a+INST_LEN,n*3+2);
+	sr_write(a+INST_STREAM+n*3,t,2);
 }
 
 /* default patches: plain sustained notes (sine on the wave channels) */

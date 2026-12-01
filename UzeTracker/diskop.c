@@ -52,27 +52,17 @@ static bool disk_err(uzefs_res r){
 	return true;
 }
 
-static uzefs_res write_sr(u8 fh,u32 a,u16 n){
+/* copy n bytes between SPI RAM and a file (wr: SPI RAM -> file) */
+static u16 sr_got;
+static uzefs_res sr_file(u8 fh,u32 a,u16 n,bool wr){
 	u8 buf[64]; u16 done; uzefs_res r;
+	sr_got=0;
 	while(n){
 		u16 c=n>64?64:n;
-		sr_read(a,buf,c);
-		r=uzefs_write(fh,buf,c,&done);
+		if(wr){ sr_read(a,buf,c); r=uzefs_write(fh,buf,c,&done); }
+		else{ r=uzefs_read(fh,buf,c,&done); sr_write(a,buf,done); }
 		if(r) return r;
-		a+=c; n-=c;
-	}
-	return UZEFS_OK;
-}
-
-static uzefs_res read_sr(u8 fh,u32 a,u16 n,u16* got){
-	u8 buf[64]; u16 done; uzefs_res r;
-	*got=0;
-	while(n){
-		u16 c=n>64?64:n;
-		r=uzefs_read(fh,buf,c,&done);
-		if(r) return r;
-		sr_write(a,buf,done);
-		*got+=done;
+		sr_got+=done;
 		if(done<c) break;
 		a+=c; n-=c;
 	}
@@ -98,11 +88,6 @@ static void w_dec(s16 v){
 	if(v<0){ w_putc('-'); v=-v; }
 	do{ b[n++]='0'+v%10; v/=10; }while(v);
 	while(n) w_putc(b[--n]);
-}
-static void w_hex2(u8 v){
-	w_puts_P(PSTR("0x"));
-	w_putc(pgm_read_byte(&PSTR("0123456789abcdef")[v>>4]));
-	w_putc(pgm_read_byte(&PSTR("0123456789abcdef")[v&15]));
 }
 static void w_nl(void){ w_putc('\r'); w_putc('\n'); }
 
@@ -198,8 +183,8 @@ bool save_song_file(const char* name){
 	lend_begin();
 	r=uzefs_open(&fh,name,UZEFS_O_WRITE|UZEFS_O_CREATE|UZEFS_O_TRUNC);
 	if(!r){
-		r=write_sr(fh,A_HDR,SONG_HDR_BYTES);
-		if(!r && np) r=write_sr(fh,A_PAT,(u16)np*PAT_SIZE);
+		r=sr_file(fh,A_HDR,SONG_HDR_BYTES,true);
+		if(!r && np) r=sr_file(fh,A_PAT,(u16)np*PAT_SIZE,true);
 		uzefs_res r2=uzefs_close(fh);
 		if(!r) r=r2;
 	}
@@ -211,13 +196,13 @@ bool save_song_file(const char* name){
 }
 
 static bool load_song_file(const char* name){
-	u8 fh; u16 got; uzefs_res r;
+	u8 fh; uzefs_res r;
 	player_stop();
 	r=uzefs_open(&fh,name,UZEFS_O_READ);
 	if(disk_err(r)) return false;
 	ui_status_P(PSTR("LOADING SONG..."));
-	r=read_sr(fh,A_SCRATCH,SONG_HDR_BYTES,&got);
-	if(r || got<SONG_HDR_BYTES || sr_rd(A_SCRATCH)!='U' || sr_rd(A_SCRATCH+3)!='1'){
+	r=sr_file(fh,A_SCRATCH,SONG_HDR_BYTES,false);
+	if(r || sr_got<SONG_HDR_BYTES || sr_rd(A_SCRATCH)!='U' || sr_rd(A_SCRATCH+3)!='1'){
 		uzefs_close(fh);
 		ui_status_P(PSTR("NOT A UZETRACKER SONG"));
 		return false;
@@ -225,7 +210,7 @@ static bool load_song_file(const char* name){
 	sr_copy(A_HDR,A_SCRATCH,SONG_HDR_BYTES);
 	u8 np=sr_rd(A_HDR+H_NUMPAT);
 	song_clear_patterns();
-	if(!r && np) r=read_sr(fh,A_PAT,(u16)(np>MAX_PATTERNS?MAX_PATTERNS:np)*PAT_SIZE,&got);
+	if(!r && np) r=sr_file(fh,A_PAT,(u16)(np>MAX_PATTERNS?MAX_PATTERNS:np)*PAT_SIZE,false);
 	uzefs_close(fh);
 	song_load_header();
 	cur_pos=0; cur_row=0; cur_pat=order_get(0);
@@ -253,8 +238,7 @@ static bool save_patches_file(const char* name){
 	r=uzefs_open(&fh,name,UZEFS_O_WRITE|UZEFS_O_CREATE|UZEFS_O_TRUNC);
 	if(!r){
 		w_fh=fh; wlen=0; w_err=0;
-		w_puts_P(PSTR("/*\r\n * Uzebox patches - created with UzeTracker " VERSION_STR "\r\n"
-		              " * Use with: InitMusicPlayer(patches);\r\n */\r\n\r\n"));
+		w_puts_P(PSTR("// UzeTracker " VERSION_STR " patches\r\n\r\n"));
 		for(u8 i=0;i<n;i++){
 			u32 a=inst_addr(i);
 			char nm[INST_NAMELEN+1];
@@ -390,6 +374,8 @@ static u8 next_tok(void){
 	}
 }
 
+static void cp15(char* d){ strncpy(d,tok,15); d[15]=0; }
+
 static bool load_patches_file(const char* name){
 	u8 fh; uzefs_res r;
 	r=uzefs_open(&fh,name,UZEFS_O_READ);
@@ -440,9 +426,7 @@ static bool load_patches_file(const char* name){
 							if(k==PATCH_END) break;
 							if(k==PC_NOISE_PARAMS) noise=1;
 						}
-						sr_wr(da+INST_STREAM+c*3,0);
-						sr_wr(da+INST_STREAM+c*3+1,PATCH_END);
-						sr_wr(da+INST_LEN,c*3+2);
+						inst_set_len(da,c);
 						sr_wr(da+INST_TYPE,noise);
 						nd++;
 					}else if(depth==1 && tbl && nt<MAX_INST){
@@ -463,10 +447,10 @@ static bool load_patches_file(const char* name){
 		if(t==TOK_ID){
 			if(!depth){
 				if(!strcmp_P(tok,PSTR("PatchStruct")) || !strcmp_P(tok,PSTR("Patch"))) tbl=true;
-				strncpy(last,tok,15); last[15]=0;
+				cp15(last);
 				continue;
 			}
-			if(tbl){ if(field==2){ strncpy(ename,tok,15); ename[15]=0; } continue; }
+			if(tbl){ if(field==2) cp15(ename); continue; }
 			v=0;
 			if(!strcmp_P(tok,PSTR("PATCH_END"))) v=PATCH_END;
 			for(u8 i=0;i<NUM_PC;i++) if(!strcmp_P(tok,pc_names[i])) v=i;
@@ -518,10 +502,16 @@ static u8 mb(void){ if(m_left) m_left--; return (u8)r_getc(); }
 static u32 mbe(u8 n){ u32 v=0; while(n--) v=(v<<8)|(u8)r_getc(); return v; }
 static u32 mvar(void){ u32 v=0; u8 c,n=4; do{ c=mb(); v=(v<<7)|(c&0x7f); }while((c&0x80) && --n); return v; }
 static void mskip(u32 n){ while(n-- && m_left) mb(); }
+static u16 m_div;
+/* tick -> row (4 rows per quarter note), 0xffff when past the last pattern */
+static u16 m_row(u32 tick){
+	u32 r=(tick*4+m_div/2)/m_div;
+	return r<MAX_PATTERNS*PAT_ROWS ? (u16)r : 0xffff;
+}
 
 static bool load_midi_file(const char* name){
 	u8 fh, map[16], prog[16], last[NUM_CH];
-	u16 used=0, maxrow=0, div=96;
+	u16 used=0, maxrow=0;
 	bool trunc=false;
 	cell_t c;
 
@@ -531,8 +521,8 @@ static bool load_midi_file(const char* name){
 		r_fh=fh; rpos=rlen=0; r_unget=-1;
 		memset(prog,0,16); memset(last,0,NUM_CH);
 		u32 id=mbe(4), hl=mbe(4);
-		u16 fmt=mbe(2); (void)fmt; mbe(2); div=mbe(2);
-		if(id!=0x4d546864UL || hl<6 || (div&0x8000) || div==0){
+		u16 fmt=mbe(2); (void)fmt; mbe(2); m_div=mbe(2);
+		if(id!=0x4d546864UL || hl<6 || (m_div&0x8000) || m_div==0){
 			uzefs_close(fh);
 			ui_status_P(PSTR("NOT A MIDI FILE"));
 			return false;
@@ -558,8 +548,8 @@ static bool load_midi_file(const char* name){
 						u8 t= bpm<32?32 : bpm>255?255 : bpm;
 						if(tick==0) song_tempo=t;
 						else{
-							u16 row=(tick*4+div/2)/div;
-							if(row<MAX_PATTERNS*PAT_ROWS){
+							u16 row=m_row(tick);
+							if(row!=0xffff){
 								cell_get(row>>6,row&63,0,&c);
 								if(!c.cmd && !c.param){ c.cmd=0xF; c.param=t; cell_put(row>>6,row&63,0,&c); }
 							}
@@ -575,9 +565,8 @@ static bool load_midi_file(const char* name){
 				if(!pass){ if(on) used|=1<<ch; continue; }
 				u8 tc=map[ch];
 				if(tc>=NUM_CH || (t!=0x80 && t!=0x90)) continue;
-				u32 row32=(tick*4+div/2)/div;
-				if(row32>=MAX_PATTERNS*PAT_ROWS){ trunc=true; continue; }
-				u16 row=row32;
+				u16 row=m_row(tick);
+				if(row==0xffff){ trunc=true; continue; }
 				cell_get(row>>6,row&63,tc,&c);
 				if(on){
 					if(c.note && c.note!=NOTE_OFF) continue;   /* one note per cell */
@@ -630,17 +619,13 @@ static bool export_song_file(const char* fname){
 	r=uzefs_open(&fh,fname,UZEFS_O_WRITE|UZEFS_O_CREATE|UZEFS_O_TRUNC);
 	if(!r){
 		w_fh=fh; wlen=0; w_err=0;
-		w_puts_P(PSTR("/*\r\n * Song exported by UzeTracker " VERSION_STR ": "));
+		w_puts_P(PSTR("// UzeTracker " VERSION_STR " song (MIDI engine): "));
 		w_puts(song_name);
-		w_puts_P(PSTR("\r\n * Kernel MIDI music engine format (MUSIC_ENGINE=MIDI, the default), 4 channels.\r\n"
-		              " * Use with the patches saved from the tracker:\r\n"
-		              " *     InitMusicPlayer(patches); StartSong(song_"));
-		w_puts(ident);
-		w_puts_P(PSTR(");\r\n */\r\n"));
+		w_nl();
 		w_puts_P(PSTR("const char song_")); w_puts(ident);
 		w_puts_P(PSTR("[] PROGMEM ={\r\n"));
 		for(u16 i=0;i<len && !w_err;i++){
-			w_hex2(sr_rd(A_SCRATCH+i));
+			w_dec(sr_rd(A_SCRATCH+i));
 			if(i<len-1) w_putc(',');
 			if((i&15)==15) w_nl();
 		}

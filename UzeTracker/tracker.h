@@ -17,7 +17,7 @@
 #include <uzebox.h>
 #include <spiram.h>
 
-#define VERSION_STR "1.2"
+#define VERSION_STR "1.2.1"
 
 /*---------------------------------------------------------------------------
  * Song geometry
@@ -102,6 +102,9 @@ void ui_putc(u8 x,u8 y,u8 c,u8 inv);
 u8   ui_puts(u8 x,u8 y,const char* s,u8 inv);
 u8   ui_puts_P(u8 x,u8 y,const char* s,u8 inv);
 void ui_putsn(u8 x,u8 y,const char* s,u8 n,u8 inv);   /* fixed width, space padded */
+extern const char hexd[];
+void ui_inst_name(u8 x,u8 y,u8 i);
+void inst_set_len(u32 a,u8 n);
 void ui_hex2(u8 x,u8 y,u8 v,u8 inv);
 void ui_dec(u8 x,u8 y,u16 v,u8 digits,u8 inv);
 void ui_sdec(u8 x,u8 y,s8 v,u8 inv);                  /* 4 chars, right aligned */

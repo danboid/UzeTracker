@@ -52,15 +52,10 @@ const char* PatchStreamCallback(u8 channel,u8 patch){
 	u8 len=sr_rd(a+INST_LEN);
 	if(len<2) return NULL;
 	char* b=&chbuf[channel][3];
-	if(len>CHBUF){
-		u8 n=(CHBUF-2)/3;
-		sr_read(a+INST_STREAM,b,n*3);
-		b[n*3]=0;
-		b[n*3+1]=(char)PATCH_END;
-	}else{
-		sr_read(a+INST_STREAM,b,len);
-		b[len-1]=(char)PATCH_END;
-	}
+	if(len>CHBUF) len=(CHBUF-2)/3*3+2;   /* first 20 commands */
+	sr_read(a+INST_STREAM,b,len);
+	b[len-2]=0;
+	b[len-1]=(char)PATCH_END;
 	return b;
 }
 
@@ -147,6 +142,11 @@ void player_stop(void){
 	if(!exporting) player_stop_sound();
 }
 
+static void tremolo(u8 ch,u8 prm){
+	play_ctrl(ch,100,(prm>>4)<<3);
+	play_ctrl(ch,92,(prm&15)<<3);
+}
+
 static void trigger(u8 ch,u8 note,u8 vel){
 	chstate_t* s=&chs[ch];
 	if(note==NOTE_OFF){
@@ -154,10 +154,7 @@ static void trigger(u8 ch,u8 note,u8 vel){
 	}else{
 		s->note=note;
 		play_note(ch,s->inst,note,vel);
-		if(s->cmd==7){
-			play_ctrl(ch,100,(s->param>>4)<<3);
-			play_ctrl(ch,92,(s->param&15)<<3);
-		}
+		if(s->cmd==7) tremolo(ch,s->param);
 	}
 }
 
@@ -202,8 +199,7 @@ static void do_row(u8 pat,u8 row){
 			s->vel=vel;
 			set_expr(ch,vel);
 		}else if(cmd==7 && prm){
-			play_ctrl(ch,100,x<<3);
-			play_ctrl(ch,92,y<<3);
+			tremolo(ch,prm);
 		}
 
 		switch(cmd){
