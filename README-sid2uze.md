@@ -1,6 +1,49 @@
 # sid2uze
 
-Convert C64 SID music to a MIDI file and a Uzebox patch file.
+## Converting a sid to a UzeTracker song (--uzt)
+
+    python3 sid2uze.py convert Sanxion.sid --out Sanxion --uzt
+
+Writes tune.uzt: the song with its patches, ready to load in UzeTracker (Disk Op,
+SONGS). Copy it to the SD card under an 8.3 name.
+
+## Converting a track from a multi song sid
+
+To list all of the tracks within a multitrack sid run:
+
+    python3 sid2uze.py list Last_Ninja_2.sid --seconds 900
+
+
+We want to convert track 1:
+
+    python3 sid2uze.py convert Last_Ninja_2.sid --song 1 --out LN2-1 --uzt
+
+## Notes on UzeTracker conversions
+
+- Timing is frame-exact: tempo 125 makes the tracker tick 50 times a second, once per
+  C64 frame, and the speed (ticks per row) is the tune's own step length, found from the
+  note starts (Commando: 6). Notes off that grid get an EDx note delay.
+- Voices 1-3 go to tracker channels 1-3 and drum hits to channel 4 (noise). The note-offs
+  sid2uze writes become OFF cells.
+- Instruments become patch slots 00-63 (drums first), named after the SID settings, e.g.
+  "sq50 AD0A SR2A arp". Over 64, the least used play on the closest kept patch.
+- The notes become 64-row patterns, and repeated patterns are stored once. The intro before
+  the loop point gets its own short pattern(s) with a D00 break, and the song's restart
+  position is the loop start, so the song loops like the original.
+- Each pattern's first note on a channel carries its instrument and a Cxx volume, so a
+  pattern sounds the same wherever it is used in the order list. --uzt-volume N (1-127,
+  default 70) sets that volume: at the 100 the MIDI and stream outputs use, four loud SID
+  voices clip the Uzebox mixer.
+- Limits: 64 patterns and 128 positions. If a tune needs more, sid2uze tries 32- and 16-row
+  patterns, then longer rows with EDx delays for the notes in between (timing stays
+  exact; a few notes that would share a row with another on the same channel are dropped,
+  at most 1%). If nothing fits, the .uzt is skipped with a warning saying how many seconds
+  would fit; the other files are still written. Shorten it with --seconds or --loop.
+- Drum flams, two drum hits up to 2 frames apart (often two SID voices), become one hit,
+  the later one: one noise channel can't play both, and that is what the MIDI and stream
+  outputs sound like too.
+
+## Convert C64 SID music to a MIDI file and a Uzebox patch file.
 
     pip install py65
     python3 sid2uze.py convert tune.sid --out tune             # PSID file
@@ -28,7 +71,7 @@ silent before its next note (--gap, default 4 frames), since back-to-back notes 
 the channel anyway. This keeps rests correct at a fraction of the size of full note-offs. Loop markers S/E are written when
 a loop is found. Audition tune_patches.inc in UzeSynth or with uzerender.
 
-Files with several songs (sub-tunes)
+## Files with several songs (sub-tunes)
 
 Many .sid files hold several songs: the title tune, in-game music, jingles. List them:
 
@@ -60,36 +103,7 @@ name, e.g. "Bionic Commando #3".
 The timing column is VBI for players called once a frame, which is how sid2uze runs them,
 or CIA for players driven by a timer: those may convert at the wrong speed.
 
-UzeTracker song (--uzt)
-
-    python3 sid2uze.py convert tune.sid --out tune --uzt
-
-also writes tune.uzt: the song with its patches, ready to load in UzeTracker (Disk Op,
-SONGS). Copy it to the SD card under an 8.3 name.
-- Timing is frame-exact: tempo 125 makes the tracker tick 50 times a second, once per
-  C64 frame, and the speed (ticks per row) is the tune's own step length, found from the
-  note starts (Commando: 6). Notes off that grid get an EDx note delay.
-- Voices 1-3 go to tracker channels 1-3 and drum hits to channel 4 (noise). The note-offs
-  sid2uze writes become OFF cells.
-- Instruments become patch slots 00-63 (drums first), named after the SID settings, e.g.
-  "sq50 AD0A SR2A arp". Over 64, the least used play on the closest kept patch.
-- The notes become 64-row patterns, and repeated patterns are stored once. The intro before
-  the loop point gets its own short pattern(s) with a D00 break, and the song's restart
-  position is the loop start, so the song loops like the original.
-- Each pattern's first note on a channel carries its instrument and a Cxx volume, so a
-  pattern sounds the same wherever it is used in the order list. --uzt-volume N (1-127,
-  default 70) sets that volume: at the 100 the MIDI and stream outputs use, four loud SID
-  voices clip the Uzebox mixer.
-- Limits: 64 patterns and 128 positions. If a tune needs more, sid2uze tries 32- and 16-row
-  patterns, then longer rows with EDx delays for the notes in between (timing stays
-  exact; a few notes that would share a row with another on the same channel are dropped,
-  at most 1%). If nothing fits, the .uzt is skipped with a warning saying how many seconds
-  would fit; the other files are still written. Shorten it with --seconds or --loop.
-- Drum flams, two drum hits up to 2 frames apart (often two SID voices), become one hit,
-  the later one: one noise channel can't play both, and that is what the MIDI and stream
-  outputs sound like too.
-
-How it converts
+## How it converts
 - Notes come from the gate bit (a gate cleared and set again in one frame retriggers);
   base pitch from the SID frequency register (PAL clock).
 - Per note, the per-frame semitone offsets are classified: a repeating cycle becomes a
