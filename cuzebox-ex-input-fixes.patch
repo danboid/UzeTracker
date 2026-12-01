@@ -1,0 +1,33 @@
+diff --git a/cu_kbd.c b/cu_kbd.c
+index 30c20cc..3bccd7f 100644
+--- a/cu_kbd.c
++++ b/cu_kbd.c
+@@ -186,7 +186,14 @@ const auint cu_kbd_scan_codes[][2] = {
+ const auint cu_kbd_ext_codes[][2] = {
+  {0x69,SDLK_END},
+  {0x6b,SDLK_LEFT},
+- {0x6b,SDLK_HOME},
++ {0x6c,SDLK_HOME},
++ {0x14,SDLK_RCTRL},
++ {0x11,SDLK_RALT},
++ {0x1f,SDLK_LGUI},
++ {0x27,SDLK_RGUI},
++ {0x2f,SDLK_APPLICATION},
++ {0x4a,SDLK_KP_DIVIDE},
++ {0x5a,SDLK_KP_ENTER},
+  {0x70,SDLK_INSERT},
+  {0x71,SDLK_DELETE},
+  {0x72,SDLK_DOWN},
+diff --git a/cu_vdev.c b/cu_vdev.c
+index 0b39c1f..b5cd1d5 100644
+--- a/cu_vdev.c
++++ b/cu_vdev.c
+@@ -432,7 +432,7 @@ boole cu_vdev_build_low_active_packet(auint id, auint port, uint32* packet, auin
+ 
+ 	if (v->type == CU_VDEV_TYPE_SUPERMOUSE32){
+ 		out  = ((uint32)(~(low16  & 0xFFFFU))) & 0xFFFFU;
+-		out |= (((uint32)(~(high16 & 0xFFFFU))) & 0xFFFFU) << 16;
++		out |= (((uint32)(high16 & 0xFFFFU)) & 0xFFFFU) << 16;  /* encode_delta already yields line levels */
+ 		*packet = out;
+ 		*bits = 32U;
+ 		return TRUE;

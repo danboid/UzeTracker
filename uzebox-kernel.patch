@@ -1,0 +1,135 @@
+diff --git a/kernel/defines.h b/kernel/defines.h
+index e7bc589..e266e55 100644
+--- a/kernel/defines.h
++++ b/kernel/defines.h
+@@ -169,6 +169,25 @@
+ 		#define SNES_MOUSE 0
+ 	#endif
+ 	
++	/*
++	 * Patch command streams supplied at run time by a user callback
++	 * (see uzeboxSoundEngine.c). Allows RAM / SPI RAM / SD card patches.
++	 * 0 = patches in flash (default)
++	 * 1 = user implements: const char* PatchStreamCallback(u8 channel,u8 patch);
++	 */
++	#ifndef PATCH_STREAM_CALLBACK
++		#define PATCH_STREAM_CALLBACK 0
++	#endif
++
++	/*
++	 * 1 = include the song player (StartSong etc, default)
++	 * 0 = leave it out: only TriggerNote/TriggerFx and the patch engine remain
++	 *     (for applications that sequence notes themselves; saves flash)
++	 */
++	#ifndef SONG_PLAYER
++		#define SONG_PLAYER 1
++	#endif
++
+ 	/*
+ 	 * Activates the MIDI-IN support. 
+ 	 * Not supported with video mode 2.
+diff --git a/kernel/uzebox.h b/kernel/uzebox.h
+index da87907..ef5c2b0 100644
+--- a/kernel/uzebox.h
++++ b/kernel/uzebox.h
+@@ -117,6 +117,9 @@
+ 	#endif
+ 	extern void ResumeSong();
+ 	extern void InitMusicPlayer(const struct PatchStruct *patchPointersParam);
++	#if PATCH_STREAM_CALLBACK == 1
++		extern const char* PatchStreamCallback(unsigned char channel,unsigned char patch); //user supplied
++	#endif
+ 	extern void EnableSoundEngine();
+ 	extern void DisableSoundEngine();
+ 	extern void SetSongSpeed(u8 speed);
+diff --git a/kernel/uzeboxSoundEngine.c b/kernel/uzeboxSoundEngine.c
+index 57f8f90..6ee4aa1 100644
+--- a/kernel/uzeboxSoundEngine.c
++++ b/kernel/uzeboxSoundEngine.c
+@@ -50,6 +50,22 @@
+ 
+ #define MIDI_NULL 0xfd
+ 
++/*
++ * PATCH_STREAM_CALLBACK == 1: patch command streams are not read from flash.
++ * Instead, when a note/fx is triggered the kernel calls the user supplied
++ * PatchStreamCallback(channel,patch), which must return a pointer to the
++ * command stream in RAM (or NULL for no stream). The stream must stay valid
++ * while the note plays. This allows patches to be edited at run time or kept
++ * in SPI RAM / on SD card (the application copies them to RAM on trigger).
++ * Note: the callback may be invoked from the VSYNC interrupt if the kernel's
++ * own song player or MIDI_IN are used, so it must be interrupt-safe in that case.
++ */
++#if PATCH_STREAM_CALLBACK == 1
++	#define PATCH_STREAM_READ(p) (*(const u8*)(p))
++#else
++	#define PATCH_STREAM_READ(p) pgm_read_byte(p)
++#endif
++
+ unsigned int ReadVarLen(const char **songPos);
+ void SetTriggerCommonValues(Track *track, u8 volume, u8 note);
+ 
+@@ -295,7 +311,7 @@ void PatchCommand14(Track* track, char param){
+ 			u8 command;
+ 			while(1){
+ 				track->patchCommandStreamPos-=3;
+-				command=pgm_read_byte(track->patchCommandStreamPos-3+1);
++				command=PATCH_STREAM_READ(track->patchCommandStreamPos-3+1);
+ 
+ 				//if we found the loop point or somehow reached the previous patch, exit
+ 				if(command==PC_LOOP_START || command==PATCH_END) break;				
+@@ -578,8 +594,8 @@ void ProcessMusic(void){
+ 
+ 
+ 
+-	//Process song MIDI notes
+-	if(playSong){
++	//Process song MIDI notes (SONG_PLAYER=0 leaves only the patch engine)
++	if(SONG_PLAYER && playSong){
+ 
+ 		#if MUSIC_ENGINE == MIDI
+ 
+@@ -1053,7 +1069,7 @@ void ProcessMusic(void){
+ 			//process all simultaneous events
+ 			while(track->patchCurrDeltaTime==track->patchNextDeltaTime){
+ 
+-				c1=pgm_read_byte(track->patchCommandStreamPos++);
++				c1=PATCH_STREAM_READ(track->patchCommandStreamPos++);
+ 				if(c1==PATCH_END){
+ 					//end of stream!
+ 					track->flags&=(~TRACK_FLAGS_PRIORITY);// priority=0;
+@@ -1061,14 +1077,14 @@ void ProcessMusic(void){
+ 					break;
+ 
+ 				}else{
+-					c2=pgm_read_byte(track->patchCommandStreamPos++);
++					c2=PATCH_STREAM_READ(track->patchCommandStreamPos++);
+ 
+ 					//invoke patch command function
+ 					((PatchCommand)pgm_read_word(&patchCommands[c1]))(track,c2);
+ 				}
+ 
+ 				//read next delta time
+-				track->patchNextDeltaTime=pgm_read_byte(track->patchCommandStreamPos++);
++				track->patchNextDeltaTime=PATCH_STREAM_READ(track->patchCommandStreamPos++);
+ 				track->patchCurrDeltaTime=0;
+ 			}
+ 
+@@ -1289,12 +1305,16 @@ void TriggerCommon(Track* track,u8 patch,u8 volume,u8 note){
+ 		track->patchNo=patch;	
+ 	}
+ 
++#if PATCH_STREAM_CALLBACK == 1
++	const char *pos = PatchStreamCallback(track->channel,patch);
++#else
+ 	const char *pos = (const char*)pgm_read_word(&(patchPointers[patch].cmdStream));
++#endif
+ 	if(pos==NULL){
+ 		track->patchCommandStreamPos=NULL;
+ 	}else{
+ 		track->patchCurrDeltaTime=0;
+-		track->patchNextDeltaTime=pgm_read_byte(pos++);
++		track->patchNextDeltaTime=PATCH_STREAM_READ(pos++);
+ 		track->patchCommandStreamPos=pos;
+ 	}
+ 
