@@ -28,6 +28,28 @@ silent before its next note (--gap, default 4 frames), since back-to-back notes 
 the channel anyway. This keeps rests correct at a fraction of the size of full note-offs. Loop markers S/E are written when
 a loop is found. Audition tune_patches.inc in UzeSynth or with uzerender.
 
+Files with several songs (sub-tunes)
+
+Many .sid files hold several songs: the title tune, in-game music, jingles. List them:
+
+    python3 sid2uze.py list bionic.sid
+
+    song timing notes  voices drums length
+       1 VBI      989  123    yes   loops: intro 0.92 s, loop 48.00 s
+       2 VBI       55  123    yes   plays once, 7.4 s
+       ...
+       7 VBI     3246  123    yes   no loop found in 300 s: try a longer --seconds
+
+--song picks what to convert: one song (--song 3), a list (--song 1,4,7), a range
+(--song 2-5) or every song (--song all). The default is the file's start song. With more
+than one, each song's files get its number added, e.g. --out bc --song 1-3 writes bc01.mid,
+bc01.uzt, bc02.mid, ... (short enough for the 8.3 names UzeTracker needs on the SD card),
+and --cache FILE becomes FILE01, FILE02, ... The song number is also added to the tune's
+name, e.g. "Bionic Commando #3".
+
+The timing column is VBI for players called once a frame, which is how sid2uze runs them,
+or CIA for players driven by a timer: those may convert at the wrong speed.
+
 UzeTracker song (--uzt)
 
     python3 sid2uze.py convert tune.sid --out tune --uzt

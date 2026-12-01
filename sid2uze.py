@@ -10,11 +10,16 @@ write is recorded in order. From that register log sid2uze derives notes, instru
 and effects for the Uzebox sound engine.
 
 Usage:
-  sid2uze.py convert tune.sid [--song N] [--seconds S] --out NAME
+  sid2uze.py list    tune.sid [--seconds S]
+      the file's details and, for each sub-tune (song), its notes, voices and whether
+      it loops or plays once
+  sid2uze.py convert tune.sid [--song SONGS] [--seconds S] --out NAME
   sid2uze.py convert --ram dump.bin --init AE00,AE09 --play AE0C --out NAME
       writes NAME.mid, NAME_patches.inc, NAME_report.txt, and NAME_stream.bin +
       NAME_stream.h (the song in the kernel's MUSIC_ENGINE=STREAM format);
-      with --uzt also NAME.uzt, a song with its patches for UzeTracker
+      with --uzt also NAME.uzt, a song with its patches for UzeTracker.
+      SONGS picks sub-tunes: 3, 1,4,7, 2-5 or all (default: the file's start song).
+      With more than one, each gets its number added: NAME01.mid, NAME01.uzt, ...
   sid2uze.py analyse ...              (activity and size report only)
   sid2uze.py dump    ... --out regs.txt  (frame-by-frame register log)
 
@@ -37,27 +42,65 @@ class Tune:
         self.init_calls = []   # [(address, A register)]
         self.play = None       # address called once per frame
         self.name = ''
+        self.song = 1          # sub-tune number (1-based)
+        self.timing = 'VBI'    # 'CIA': the player expects a timer, not the 50 Hz frame
 
-def load_psid(path, song=None):
+def psid_header(path):
+    """The PSID/RSID header fields as a dict."""
     d = open(path, 'rb').read()
     magic = d[0:4]
     if magic not in (b'PSID', b'RSID'):
         raise SystemExit('%s: not a PSID/RSID file' % path)
-    if magic == b'RSID':
-        raise SystemExit('%s: RSID tunes need a full C64 environment; not supported yet' % path)
     ver, off, load, init, play, songs, start = struct.unpack('>HHHHHHH', d[4:18])
-    name = d[0x16:0x36].split(b'\0')[0].decode('latin1')
-    data = d[off:]
+    speed = struct.unpack('>I', d[18:22])[0]
+    text = lambda o: d[o:o + 32].split(b'\0')[0].decode('latin1')
+    h = dict(magic=magic.decode(), version=ver, offset=off, load=load, init=init, play=play,
+             songs=max(1, songs), start=start or 1, speed=speed,
+             name=text(0x16), author=text(0x36), released=text(0x56), clock='', model='', data=d)
+    if ver >= 2 and len(d) >= 0x78:
+        flags = struct.unpack('>H', d[0x76:0x78])[0]
+        h['clock'] = ('', 'PAL', 'NTSC', 'PAL/NTSC')[(flags >> 2) & 3]
+        h['model'] = ('', '6581', '8580', '6581/8580')[(flags >> 4) & 3]
+    return h
+
+def song_timing(h, song):
+    """'VBI' (play called once a frame) or 'CIA' (called from a CIA timer)."""
+    bit = min(song, 32) - 1
+    return 'CIA' if (h['speed'] >> bit) & 1 else 'VBI'
+
+def parse_songs(spec, songs, start):
+    """'3', '1,4,7', '2-5' or 'all' -> sorted list of song numbers (1-based)."""
+    if not spec: return [start]
+    if spec.lower() == 'all': return list(range(1, songs + 1))
+    out = set()
+    for part in spec.split(','):
+        a, _, b = part.strip().partition('-')
+        lo, hi = int(a), int(b or a)
+        if lo > hi: lo, hi = hi, lo
+        out.update(range(lo, hi + 1))
+    bad = [n for n in sorted(out) if not 1 <= n <= songs]
+    if bad: raise SystemExit('song %s: the file has songs 1-%d' % (','.join(map(str, bad)), songs))
+    return sorted(out)
+
+def load_psid(path, song=None):
+    h = psid_header(path)
+    if h['magic'] == 'RSID':
+        raise SystemExit('%s: RSID tunes need a full C64 environment; not supported yet' % path)
+    d, load, init, play = h['data'], h['load'], h['init'], h['play']
+    data = d[h['offset']:]
     if load == 0:
         load = data[0] | data[1] << 8; data = data[2:]
+    n = song or h['start']
+    if not 1 <= n <= h['songs']:
+        raise SystemExit('%s: no song %d (the file has songs 1-%d)' % (path, n, h['songs']))
     t = Tune()
     t.mem[load:load + len(data)] = data
-    n = (song or start) - 1
-    t.init_calls = [(init, n)]
+    t.init_calls = [(init, n - 1)]
     if play == 0:
         raise SystemExit('%s: the tune installs its own interrupt (play address 0); not supported yet' % path)
     t.play = play
-    t.name = name
+    t.name = h['name'] + (' #%d' % n if h['songs'] > 1 else '')
+    t.song, t.timing = n, song_timing(h, n)
     return t
 
 def load_ram(path, init, play):
@@ -524,6 +567,8 @@ def write_uzt(path, title, sev, order, loop, end):
     restart = len(range(0, ls_row, L))
     hdr = bytearray(0x100)
     hdr[0:4] = b'UZT1'
+    base, sep, num = title.rpartition(' #')
+    if sep and len(title) > 20: title = base[:20 - len(sep + num)].rstrip() + sep + num
     nm = title.encode('ascii', 'replace')[:20]
     hdr[4:4 + len(nm)] = nm
     hdr[24], hdr[25], hdr[26], hdr[27], hdr[28] = len(orders), restart, g, UZT_TEMPO, len(pats)
@@ -770,6 +815,51 @@ def describe_key(k):
     ptxt = {'static': 'plain', 'arp': 'arpeggio %s' % (pat[2],) if pat[0] == 'arp' else '', 'steps': 'pitch steps'}[pat[0]]
     return '%s, AD %02X SR %02X, %s' % (names[k[1]], k[2], k[3], ptxt)
 
+def song_summary(tune, frames):
+    """One line about a sub-tune: notes, voices, and its length / loop."""
+    log = capture(tune, frames)
+    notes = describe_notes(voice_frames(log))
+    if not notes: return 'silent (no notes in %.0f s)' % (frames / PAL_HZ)
+    loop = find_note_loop(notes, frames) or find_note_loop_tolerant(notes, frames) or find_tail_loop(notes, frames)
+    voices = sorted(set(n['voice'] + 1 for n in notes))
+    drums = any(instrument_key(n)[0] == 'noise' for n in notes)
+    last = max(n['end'] for n in notes) / PAL_HZ
+    if loop:
+        ls, ll = loop
+        end = ls + ll
+        n_in = sum(1 for n in notes if n['start'] < end)
+        looped = sum(1 for n in notes if ls <= n['start'] < end)
+        if looped:
+            what = 'loops: intro %.2f s, loop %.2f s' % (ls / PAL_HZ, ll / PAL_HZ)
+        else:
+            what = 'plays once, %.1f s' % last
+    elif last < frames / PAL_HZ - 10:
+        n_in = len(notes)
+        what = 'plays once, %.1f s' % last
+    else:
+        n_in = len(notes)
+        what = 'no loop found in %.0f s: try a longer --seconds' % (frames / PAL_HZ)
+    return '%5d  %-6s %-5s %s' % (n_in, ''.join(map(str, voices)), 'yes' if drums else 'no', what)
+
+def list_songs(path, frames):
+    h = psid_header(path)
+    print('%s: %s v%d' % (path, h['magic'], h['version']))
+    print('  title    %s\n  author   %s\n  released %s' % (h['name'], h['author'], h['released']))
+    extra = ', '.join(x for x in (h['clock'], h['model'] and 'SID ' + h['model']) if x)
+    print('  songs    %d (start song %d)%s' % (h['songs'], h['start'], ', ' + extra if extra else ''))
+    if h['magic'] == 'RSID' or h['play'] == 0:
+        print('  (this tune needs a full C64 environment, which sid2uze does not emulate yet)')
+        return
+    print('\n  song timing notes  voices drums length')
+    cia = False
+    for n in range(1, h['songs'] + 1):
+        t = load_psid(path, n)
+        cia |= t.timing == 'CIA'
+        print('  %4d %-6s %s' % (n, t.timing, song_summary(t, frames)))
+    if cia:
+        print('\n  CIA: the player is driven by a timer, not the 50 Hz frame; sid2uze calls it once a\n'
+              '  frame, so these songs may play at the wrong speed.')
+
 def get_tune(a):
     if a.ram:
         if not (a.init and a.play): raise SystemExit('--ram needs --init and --play')
@@ -779,9 +869,9 @@ def get_tune(a):
 
 def main():
     ap = argparse.ArgumentParser(description='Convert C64 SID music to MIDI + Uzebox patches')
-    ap.add_argument('command', choices=['analyse', 'dump', 'convert'])
+    ap.add_argument('command', choices=['list', 'analyse', 'dump', 'convert'])
     ap.add_argument('sid', nargs='?')
-    ap.add_argument('--song', type=int)
+    ap.add_argument('--song', help='sub-tune(s): 3, 1,4,7, 2-5 or all (default: the start song)')
     ap.add_argument('--ram'); ap.add_argument('--init'); ap.add_argument('--play')
     ap.add_argument('--seconds', type=float, default=300)
     ap.add_argument('--out')
@@ -792,8 +882,20 @@ def main():
     ap.add_argument('--uzt-volume', type=int, default=70, help='note volume in the .uzt, 1-127 (default 70)')
     ap.add_argument('--cache', help='save/reuse the captured register log (pickle), to skip the slow emulation on reruns')
     a = ap.parse_args()
-    tune = get_tune(a)
     frames = int(a.seconds * PAL_HZ)
+    if a.command == 'list':
+        if not a.sid: raise SystemExit('list needs a .sid file')
+        list_songs(a.sid, frames); return
+    songs = [None]
+    if a.sid and not a.ram:
+        h = psid_header(a.sid)
+        songs = parse_songs(a.song, h['songs'], h['start'])
+        if len(songs) > 1 and a.command != 'convert':
+            raise SystemExit('%s takes one song; use convert for several' % a.command)
+    elif a.song:
+        raise SystemExit('--song is for .sid files')
+    a.song = songs[0]
+    tune = get_tune(a)
     if a.command == 'convert':
         global GAP_FRAMES, MAX_TAIL, WRITE_UZT, UZT_VOLUME
         WRITE_UZT = a.uzt
@@ -804,7 +906,21 @@ def main():
         if a.loop:
             st, ln = [float(x) for x in a.loop.split(',')]
             fl = (int(st * PAL_HZ), int(ln * PAL_HZ))
-        convert(tune, frames, a.out or 'tune', a.cache, fl); return
+        out = a.out or 'tune'
+        for n in songs:
+            if len(songs) > 1:
+                a.song = n
+                tune = get_tune(a)
+                print('== song %d -> %s%02d' % (n, out, n))
+            if tune.timing == 'CIA':
+                print('warning: song %d is CIA timed; it is played once a frame and may run at the wrong speed' % tune.song)
+            o = '%s%02d' % (out, n) if len(songs) > 1 else out
+            c = a.cache
+            if c and len(songs) > 1:
+                root, dot, ext = c.rpartition('.')
+                c = '%s%02d.%s' % (root, n, ext) if dot else '%s%02d' % (c, n)
+            convert(tune, frames, o, c, fl)
+        return
     log = capture(tune, frames)
     if a.command == 'dump':
         with open(a.out or 'regs.txt', 'w') as f:
