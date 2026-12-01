@@ -10,6 +10,12 @@ InitMusicPlayer(patches);   // patches .inc saved by UzeTracker
 StartSong(song_mysong);     // song .inc exported by UzeTracker
 ```
 
+UzeTracker includes a Python C64 .sid to UzeTracker .uzt conversion tool called sid2uze.py.
+
+The Uzebox sound engine is missing a few features and filters of the SID so don't expect
+perfect conversions, especially if the tracks are quite complex. See README-sid2uze.md for
+more information and example commands.
+
 <img src="UzeTracker.png" alt="UzeTracker v1.2" />
 
 ## Hardware
