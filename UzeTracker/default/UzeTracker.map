@@ -1,0 +1,1220 @@
+Archive member included to satisfy reference by file (symbol)
+
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+                              /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o (exit)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy_P.o)
+                              song.o (symbol from plugin) (memcpy_P)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp_P.o)
+                              diskop.o (symbol from plugin) (strcmp_P)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy_P.o)
+                              song.o (symbol from plugin) (strcpy_P)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__udivmodqi4)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__udivmodhi4)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__divmodhi4)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+                              /tmp/cccMJCpa.ltrans4.ltrans.o (__udivmodsi4)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__tablejump2__)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__do_copy_data)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__do_clear_bss)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+                              /tmp/cccMJCpa.ltrans3.ltrans.o (__umulhisi3)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (__prologue_saves__)
+/usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+                              /tmp/cccMJCpa.ltrans1.ltrans.o (__epilogue_restores__)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcmp.o)
+                              /tmp/cccMJCpa.ltrans1.ltrans.o (memcmp)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy.o)
+                              /tmp/cccMJCpa.ltrans1.ltrans.o (memcpy)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memset.o)
+                              /tmp/cccMJCpa.ltrans0.ltrans.o (memset)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strchr.o)
+                              /tmp/cccMJCpa.ltrans5.ltrans.o (strchr)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp.o)
+                              /tmp/cccMJCpa.ltrans5.ltrans.o (strcmp)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy.o)
+                              /tmp/cccMJCpa.ltrans4.ltrans.o (strcpy)
+/usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strncpy.o)
+                              /tmp/cccMJCpa.ltrans3.ltrans.o (strncpy)
+
+Allocating common symbols
+Common symbol       size              file
+
+songStart           0x2               uzeboxSoundEngine.o (symbol from plugin)
+uzefs_sd_handler    0x2               uzefs_sd.o (symbol from plugin)
+uart_tx_buf         0x4               /tmp/cccMJCpa.ltrans1.ltrans.o
+fadeSpeed           0x1               uzeboxVideoEngine.o (symbol from plugin)
+currDeltaTime       0x2               uzeboxSoundEngine.o (symbol from plugin)
+fadeDir             0x1               uzeboxVideoEngine.o (symbol from plugin)
+patchPointers       0x2               uzeboxSoundEngine.o (symbol from plugin)
+mouse_buttons       0x1               mouse.o (symbol from plugin)
+lastStatus          0x1               uzeboxSoundEngine.o (symbol from plugin)
+joypadsConnectionStatus
+                    0x1               uzeboxCore.o (symbol from plugin)
+fadeActive          0x1               uzeboxVideoEngine.o (symbol from plugin)
+uart_rx_head        0x1               /tmp/cccMJCpa.ltrans2.ltrans.o
+nextDeltaTime       0x2               uzeboxSoundEngine.o (symbol from plugin)
+songSpeed           0x1               uzeboxSoundEngine.o (symbol from plugin)
+uart_tx_head        0x1               /tmp/cccMJCpa.ltrans1.ltrans.o
+songPos             0x2               uzeboxSoundEngine.o (symbol from plugin)
+loopStart           0x2               uzeboxSoundEngine.o (symbol from plugin)
+uart_rx_buf         0x40              /tmp/cccMJCpa.ltrans2.ltrans.o
+step                0x1               uzeboxSoundEngine.o (symbol from plugin)
+currFadeFrame       0x1               uzeboxVideoEngine.o (symbol from plugin)
+fadeStep            0x1               uzeboxVideoEngine.o (symbol from plugin)
+uart_tx_tail        0x1               /tmp/cccMJCpa.ltrans1.ltrans.o
+cur_field           0x1               editor.o (symbol from plugin)
+
+Discarded input sections
+
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ .data          0x0000000000000000        0x0 uzeboxVideoEngineCore.o
+ .text.ClearVram
+                0x0000000000000000       0x12 uzeboxVideoEngineCore.o
+ .text.SetTile  0x0000000000000000       0x14 uzeboxVideoEngineCore.o
+ .text.GetTile  0x0000000000000000       0x16 uzeboxVideoEngineCore.o
+ .text.SetFont  0x0000000000000000       0x1a uzeboxVideoEngineCore.o
+ .text.GetFont  0x0000000000000000       0x1c uzeboxVideoEngineCore.o
+ .text.GetVsyncCounter
+                0x0000000000000000        0xa uzeboxVideoEngineCore.o
+ .text.ClearVsyncCounter
+                0x0000000000000000        0xa uzeboxVideoEngineCore.o
+ .text.SetVsyncCounter
+                0x0000000000000000        0xa uzeboxVideoEngineCore.o
+ .text.ReadJoypad
+                0x0000000000000000       0x18 uzeboxVideoEngineCore.o
+ .text.SoftReset
+                0x0000000000000000       0x18 uzeboxVideoEngineCore.o
+ .text.WriteEeprom
+                0x0000000000000000       0x14 uzeboxVideoEngineCore.o
+ .text.ReadEeprom
+                0x0000000000000000       0x12 uzeboxVideoEngineCore.o
+ .text.SetUserPostVsyncCallback
+                0x0000000000000000        0xa uzeboxVideoEngineCore.o
+ .text.IsRunningInEmulator
+                0x0000000000000000       0x12 uzeboxVideoEngineCore.o
+ .text.WaitClocks
+                0x0000000000000000        0x6 uzeboxVideoEngineCore.o
+ .text.SetLedOn
+                0x0000000000000000        0x4 uzeboxVideoEngineCore.o
+ .text.SetLedOff
+                0x0000000000000000        0x4 uzeboxVideoEngineCore.o
+ .text.ToggleLed
+                0x0000000000000000        0x4 uzeboxVideoEngineCore.o
+ .text.internal_spi_byte
+                0x0000000000000000        0xe uzeboxVideoEngineCore.o
+ .text.GetFuses
+                0x0000000000000000       0x34 uzeboxVideoEngineCore.o
+ .avr.prop      0x0000000000000000       0x28 uzeboxVideoEngineCore.o
+ .text          0x0000000000000000        0x0 uzeboxCore.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans0.ltrans.o
+ .data          0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans1.ltrans.o
+ .rodata        0x0000000000000000        0x4 /tmp/cccMJCpa.ltrans1.ltrans.o
+ .data          0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans5.ltrans.o
+ .data          0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans6.ltrans.o
+ .data          0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans7.ltrans.o
+ .data          0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans8.ltrans.o
+ .bss           0x0000000000000000        0x0 /tmp/cccMJCpa.ltrans8.ltrans.o
+ .text          0x0000000000000000        0x0 uzeboxSoundEngine.o (symbol from plugin)
+ .data          0x0000000000000000        0x0 uzeboxSoundEngineCore.o
+ .text.SetMixerNoiseParams
+                0x0000000000000000       0x10 uzeboxSoundEngineCore.o
+ .text.SetMixerVolume
+                0x0000000000000000       0x16 uzeboxSoundEngineCore.o
+ .text.EnableSoundEngine
+                0x0000000000000000        0x8 uzeboxSoundEngineCore.o
+ .text.DisableSoundEngine
+                0x0000000000000000        0x8 uzeboxSoundEngineCore.o
+ .avr.prop      0x0000000000000000       0x16 uzeboxSoundEngineCore.o
+ .text          0x0000000000000000        0x0 uzeboxVideoEngine.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 spiram.o
+ .data          0x0000000000000000        0x0 spiram.o
+ .bss           0x0000000000000000        0x0 spiram.o
+ .text.SpiRamReadS8
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamWriteS8
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamReadS16
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamWriteS16
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamReadS32
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamReadU32
+                0x0000000000000000       0x34 spiram.o
+ .text.SpiRamWriteS32
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamWriteU32
+                0x0000000000000000       0x2c spiram.o
+ .text.SpiRamSeqReadStart
+                0x0000000000000000       0x16 spiram.o
+ .text.SpiRamSeqReadS8
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamSeqReadU8
+                0x0000000000000000        0xe spiram.o
+ .text.SpiRamSeqReadS16
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamSeqReadU16
+                0x0000000000000000       0x18 spiram.o
+ .text.SpiRamSeqReadS32
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamSeqReadU32
+                0x0000000000000000       0x24 spiram.o
+ .text.SpiRamSeqReadInto
+                0x0000000000000000       0x1c spiram.o
+ .text.SpiRamSeqReadEnd
+                0x0000000000000000        0xa spiram.o
+ .text.SpiRamSeqWriteStart
+                0x0000000000000000        0xc spiram.o
+ .text.SpiRamSeqWriteS8
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamSeqWriteU8
+                0x0000000000000000        0xa spiram.o
+ .text.SpiRamSeqWriteS16
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamSeqWriteU16
+                0x0000000000000000       0x14 spiram.o
+ .text.SpiRamSeqWriteS32
+                0x0000000000000000        0x4 spiram.o
+ .text.SpiRamSeqWriteU32
+                0x0000000000000000       0x1e spiram.o
+ .text.SpiRamSeqWriteFrom
+                0x0000000000000000       0x1a spiram.o
+ .text.SpiRamSeqWriteEnd
+                0x0000000000000000        0x4 spiram.o
+ .text          0x0000000000000000        0x0 uzefs.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 uzefs_sd.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 main.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 ui.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 kbd.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 mouse.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 midi.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 song.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 player.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 export.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 editor.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 patched.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 diskop.o (symbol from plugin)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy_P.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy_P.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy_P.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp_P.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp_P.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp_P.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy_P.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy_P.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy_P.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.prologue
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.mul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.div
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc   0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.builtins
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.fmul
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.fixed
+                0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcmp.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcmp.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcmp.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memset.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memset.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memset.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strchr.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strchr.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strchr.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy.o)
+ .text          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strncpy.o)
+ .data          0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strncpy.o)
+ .bss           0x0000000000000000        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strncpy.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+text             0x0000000000000000 0x000000000000a000 xr
+tiles            0x000000000000a000 0x0000000000005000 xr
+data             0x0000000000800100 0x0000000000001000 rw !x
+eeprom           0x0000000000810000 0x0000000000000800 rw !x
+fuse             0x0000000000820000 0x0000000000000003 rw !x
+lock             0x0000000000830000 0x0000000000000400 rw !x
+signature        0x0000000000840000 0x0000000000000400 rw !x
+user_signatures  0x0000000000850000 0x0000000000000400 rw !x
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+Address of section .data set to 0x800100
+LOAD /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+LOAD uzeboxVideoEngineCore.o
+LOAD uzeboxCore.o
+LOAD /tmp/cccMJCpa.ltrans0.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans1.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans2.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans3.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans4.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans5.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans6.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans7.ltrans.o
+LOAD /tmp/cccMJCpa.ltrans8.ltrans.o
+LOAD uzeboxSoundEngine.o
+LOAD uzeboxSoundEngineCore.o
+LOAD uzeboxVideoEngine.o
+LOAD spiram.o
+LOAD uzefs.o
+LOAD uzefs_sd.o
+LOAD main.o
+LOAD ui.o
+LOAD kbd.o
+LOAD mouse.o
+LOAD midi.o
+LOAD song.o
+LOAD player.o
+LOAD export.o
+LOAD editor.o
+LOAD patched.o
+LOAD diskop.o
+START GROUP
+LOAD /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a
+LOAD /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libm.a
+LOAD /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a
+LOAD /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libatmega644.a
+END GROUP
+                0x0000000000000000                __TEXT_REGION_ORIGIN__ = DEFINED (__TEXT_REGION_ORIGIN__)?__TEXT_REGION_ORIGIN__:0x0
+                [0x0000000000800100]                __DATA_REGION_ORIGIN__ = DEFINED (__DATA_REGION_ORIGIN__)?__DATA_REGION_ORIGIN__:0x800060
+                [0x0000000000010000]                __TEXT_REGION_LENGTH__ = DEFINED (__TEXT_REGION_LENGTH__)?__TEXT_REGION_LENGTH__:0x20000
+                [0x0000000000001000]                __DATA_REGION_LENGTH__ = DEFINED (__DATA_REGION_LENGTH__)?__DATA_REGION_LENGTH__:0xffa0
+                [0x0000000000000800]                __EEPROM_REGION_LENGTH__ = DEFINED (__EEPROM_REGION_LENGTH__)?__EEPROM_REGION_LENGTH__:0x10000
+                [0x0000000000000003]                __FUSE_REGION_LENGTH__ = DEFINED (__FUSE_REGION_LENGTH__)?__FUSE_REGION_LENGTH__:0x400
+                0x0000000000000400                __LOCK_REGION_LENGTH__ = DEFINED (__LOCK_REGION_LENGTH__)?__LOCK_REGION_LENGTH__:0x400
+                0x0000000000000400                __SIGNATURE_REGION_LENGTH__ = DEFINED (__SIGNATURE_REGION_LENGTH__)?__SIGNATURE_REGION_LENGTH__:0x400
+                0x0000000000000400                __USER_SIGNATURE_REGION_LENGTH__ = DEFINED (__USER_SIGNATURE_REGION_LENGTH__)?__USER_SIGNATURE_REGION_LENGTH__:0x400
+
+.hash
+ *(SORT(.hash))
+
+.dynsym
+ *(SORT(.dynsym))
+
+.dynstr
+ *(SORT(.dynstr))
+
+.gnu.version
+ *(SORT(.gnu.version))
+
+.gnu.version_d
+ *(SORT(.gnu.version_d))
+
+.gnu.version_r
+ *(SORT(.gnu.version_r))
+
+.rel.init
+ *(SORT(.rel.init))
+
+.rela.init
+ *(SORT(.rela.init))
+
+.rel.text
+ *(SORT(.rel.text))
+ *(SORT(.rel.text.*))
+ *(SORT(.rel.gnu.linkonce.t*))
+
+.rela.text
+ *(SORT(.rela.text))
+ *(SORT(.rela.text.*))
+ *(SORT(.rela.gnu.linkonce.t*))
+
+.rel.fini
+ *(SORT(.rel.fini))
+
+.rela.fini
+ *(SORT(.rela.fini))
+
+.rel.rodata
+ *(SORT(.rel.rodata))
+ *(SORT(.rel.rodata.*))
+ *(SORT(.rel.gnu.linkonce.r*))
+
+.rela.rodata
+ *(SORT(.rela.rodata))
+ *(SORT(.rela.rodata.*))
+ *(SORT(.rela.gnu.linkonce.r*))
+
+.rel.data
+ *(SORT(.rel.data))
+ *(SORT(.rel.data.*))
+ *(SORT(.rel.gnu.linkonce.d*))
+
+.rela.data
+ *(SORT(.rela.data))
+ *(SORT(.rela.data.*))
+ *(SORT(.rela.gnu.linkonce.d*))
+
+.rel.ctors
+ *(SORT(.rel.ctors))
+
+.rela.ctors
+ *(SORT(.rela.ctors))
+
+.rel.dtors
+ *(SORT(.rel.dtors))
+
+.rela.dtors
+ *(SORT(.rela.dtors))
+
+.rel.got
+ *(SORT(.rel.got))
+
+.rela.got
+ *(SORT(.rela.got))
+
+.rel.bss
+ *(SORT(.rel.bss))
+
+.rela.bss
+ *(SORT(.rela.bss))
+
+.rel.plt
+ *(SORT(.rel.plt))
+
+.rela.plt
+ *(SORT(.rela.plt))
+
+.m80tiles       0x000000000000a000     0x5000
+ *(SORT(.text.Aligned512))
+ .text.Aligned512
+                0x000000000000a000     0x5000 uzeboxVideoEngineCore.o
+                0x000000000000a000                m80_tilerow_0
+                0x000000000000ac00                m80_tilerow_1
+                0x000000000000b600                m80_tilerow_2
+                0x000000000000c000                m80_tilerow_3
+                0x000000000000ca00                m80_tilerow_4
+                0x000000000000d400                m80_tilerow_5
+                0x000000000000de00                m80_tilerow_6
+                0x000000000000e800                m80_tilerow_7
+
+.text           0x0000000000000000     0x9e26
+ *(SORT(.vectors))
+ .vectors       0x0000000000000000       0x70 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+                0x0000000000000000                __vectors
+                0x0000000000000000                __vector_default
+ *(SORT(.vectors))
+ *(SORT(.progmem.gcc*))
+ .progmem.gcc_sw_table
+                0x0000000000000070       0x20 /tmp/cccMJCpa.ltrans0.ltrans.o
+ .progmem.gcc_sw_table
+                0x0000000000000090       0x2c /tmp/cccMJCpa.ltrans3.ltrans.o
+                0x00000000000000bc                . = ALIGN (0x2)
+                0x00000000000000bc                __trampolines_start = .
+ *(SORT(.trampolines))
+ .trampolines   0x00000000000000bc        0x0 linker stubs
+ *(SORT(.trampolines*))
+                0x00000000000000bc                __trampolines_end = .
+ *libprintf_flt.a:*(SORT(.progmem.data))
+ *libc.a:*(SORT(.progmem.data))
+ *(SORT(.progmem*))
+ .progmem.data  0x00000000000000bc      0x3f5 /tmp/cccMJCpa.ltrans0.ltrans.o
+ .progmem.data  0x00000000000004b1       0x5c /tmp/cccMJCpa.ltrans1.ltrans.o
+ .progmem.data  0x000000000000050d       0x9b /tmp/cccMJCpa.ltrans2.ltrans.o
+ .progmem.data  0x00000000000005a8       0x3b /tmp/cccMJCpa.ltrans3.ltrans.o
+ .progmem.data  0x00000000000005e3      0x34c /tmp/cccMJCpa.ltrans4.ltrans.o
+                0x00000000000006b0                pc_names
+ .progmem.data  0x000000000000092f       0x76 /tmp/cccMJCpa.ltrans5.ltrans.o
+ .progmem.data  0x00000000000009a5       0x51 /tmp/cccMJCpa.ltrans6.ltrans.o
+ .progmem.data  0x00000000000009f6       0x22 /tmp/cccMJCpa.ltrans7.ltrans.o
+                0x0000000000000a07                hexd
+                0x0000000000000a18                . = ALIGN (0x2)
+ *(SORT(.jumptables))
+ *(SORT(.jumptables*))
+ *(SORT(.lowtext))
+ *(SORT(.lowtext*))
+                0x0000000000000a18                __ctors_start = .
+ *(SORT(.ctors))
+                0x0000000000000a18                __ctors_end = .
+                0x0000000000000a18                __dtors_start = .
+ *(SORT(.dtors))
+                0x0000000000000a18                __dtors_end = .
+ SORT(*)(SORT(.ctors))
+ SORT(*)(SORT(.dtors))
+ *(SORT(.init0))
+ .init0         0x0000000000000a18        0x0 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+                0x0000000000000a18                __init
+ *(SORT(.init0))
+ *(SORT(.init1))
+ *(SORT(.init1))
+ *(SORT(.init2))
+ .init2         0x0000000000000a18        0xc /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ *(SORT(.init2))
+ *(SORT(.init3))
+ *(SORT(.init3))
+ *(SORT(.init4))
+ .init4         0x0000000000000a24       0x16 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_copy_data.o)
+                0x0000000000000a24                __do_copy_data
+ .init4         0x0000000000000a3a       0x10 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_clear_bss.o)
+                0x0000000000000a3a                __do_clear_bss
+ *(SORT(.init4))
+ *(SORT(.init5))
+ *(SORT(.init5))
+ *(SORT(.init6))
+ *(SORT(.init6))
+ *(SORT(.init7))
+ .init7         0x0000000000000a4a       0x18 /tmp/cccMJCpa.ltrans1.ltrans.o
+                0x0000000000000a4a                wdt_init
+ *(SORT(.init7))
+ *(SORT(.init8))
+ .init8         0x0000000000000a62       0xa8 /tmp/cccMJCpa.ltrans1.ltrans.o
+                0x0000000000000a62                Initialize
+ *(SORT(.init8))
+ *(SORT(.init9))
+ .init9         0x0000000000000b0a        0x8 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ *(SORT(.init9))
+ *(SORT(.text))
+ .text          0x0000000000000b12      0x3fc uzeboxVideoEngineCore.o
+                0x0000000000000b12                m80_tilerows
+                0x0000000000000c4a                __vector_15
+                0x0000000000000d3a                __vector_13
+                0x0000000000000db8                __vector_14
+ .text          0x0000000000000f0e        0x4 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+                0x0000000000000f0e                __vector_22
+                0x0000000000000f0e                __vector_1
+                0x0000000000000f0e                __vector_24
+                0x0000000000000f0e                __vector_12
+                0x0000000000000f0e                __bad_interrupt
+                0x0000000000000f0e                __vector_6
+                0x0000000000000f0e                __vector_3
+                0x0000000000000f0e                __vector_23
+                0x0000000000000f0e                __vector_25
+                0x0000000000000f0e                __vector_11
+                0x0000000000000f0e                __vector_17
+                0x0000000000000f0e                __vector_19
+                0x0000000000000f0e                __vector_7
+                0x0000000000000f0e                __vector_27
+                0x0000000000000f0e                __vector_5
+                0x0000000000000f0e                __vector_4
+                0x0000000000000f0e                __vector_9
+                0x0000000000000f0e                __vector_2
+                0x0000000000000f0e                __vector_21
+                0x0000000000000f0e                __vector_8
+                0x0000000000000f0e                __vector_26
+                0x0000000000000f0e                __vector_10
+                0x0000000000000f0e                __vector_16
+                0x0000000000000f0e                __vector_18
+                0x0000000000000f0e                __vector_20
+ .text          0x0000000000000f12     0x15a2 /tmp/cccMJCpa.ltrans1.ltrans.o
+                0x00000000000010ee                vsync_cb.lto_priv.83
+                0x00000000000013ae                rcv_spi.lto_priv.58
+                0x00000000000013bc                release.lto_priv.56
+                0x00000000000013c4                xmit_spi.lto_priv.59
+                0x00000000000013ce                send_cmd.lto_priv.57
+                0x0000000000001472                uzefs_sd_read
+                0x000000000000168a                boot_check.lto_priv.55
+                0x000000000000173c                win_flush.lto_priv.54
+                0x00000000000018fc                uzefs_close
+                0x0000000000001acc                xfer.lto_priv.53
+                0x0000000000001f3c                dir_scan.lto_priv.46
+                0x0000000000001fe6                uzefs_open
+                0x0000000000002278                WaitVsync
+                0x00000000000022a6                VideoModeVsync
+                0x00000000000022a8                ProcessMusic
+ .text          0x00000000000024b4      0xf4c /tmp/cccMJCpa.ltrans2.ltrans.o
+                0x000000000000257e                set_expr.lto_priv.74
+                0x00000000000025d6                player_stop
+                0x00000000000025fa                sr_wr
+                0x0000000000002600                sr_write
+                0x0000000000002606                cell_put
+                0x0000000000002662                song_clear_patterns
+                0x0000000000002684                inst_set_len
+                0x000000000000270e                inst_default
+                0x0000000000002784                midi_poll
+                0x0000000000002864                mouse_update
+                0x0000000000002a9c                kbd_ascii
+                0x0000000000002ade                kbd_get
+                0x0000000000002b22                push.lto_priv.109
+                0x0000000000002b84                sr_read
+                0x0000000000002b8a                cell_get
+                0x0000000000002be6                sr_copy
+                0x0000000000002c94                sr_rd
+                0x0000000000002c9a                play_note
+                0x0000000000002ec4                trigger.lto_priv.73
+                0x0000000000002f20                do_row.lto_priv.72
+                0x0000000000003122                order_get
+                0x0000000000003138                player_start
+                0x0000000000003228                pat_used_count
+                0x00000000000032de                song_store_header
+                0x0000000000003352                song_new
+                0x00000000000033a6                ui_status
+                0x00000000000033e0                ui_status_P
+ .text          0x0000000000003400     0x106c /tmp/cccMJCpa.ltrans3.ltrans.o
+                0x0000000000003400                r_getc.lto_priv.36
+                0x0000000000003486                w_flush.lto_priv.23
+                0x00000000000034cc                w_putc.lto_priv.26
+                0x00000000000034ea                w_nl.lto_priv.25
+                0x00000000000034f8                w_dec.lto_priv.27
+                0x0000000000003564                w_puts.lto_priv.28
+                0x000000000000357c                w_puts_P.lto_priv.24
+                0x000000000000359a                sr_file.lto_priv.37
+                0x0000000000003670                disk_err.lto_priv.21
+                0x00000000000036b6                lend_end.lto_priv.22
+                0x00000000000036de                lend_begin.lto_priv.29
+                0x0000000000003710                disk_mount
+                0x0000000000003b46                toggle_type
+                0x0000000000003b90                rename_inst
+                0x0000000000003c3e                cmd_put.lto_priv.106
+                0x0000000000003c86                cmd_get.lto_priv.92
+                0x0000000000003cce                n_cmds.lto_priv.93
+                0x0000000000003d08                adjust.lto_priv.95
+                0x0000000000003e06                pos_insdel.lto_priv.97
+                0x0000000000003ec4                change_value.lto_priv.99
+                0x000000000000408a                start_play.lto_priv.98
+                0x00000000000040a4                cput.lto_priv.18
+                0x00000000000040b6                block_clear.lto_priv.103
+                0x00000000000040e4                cget.lto_priv.17
+                0x00000000000040f6                block_paste.lto_priv.104
+                0x00000000000041a4                block_copy.lto_priv.105
+                0x00000000000041fc                choice_hit.lto_priv.16
+                0x0000000000004254                choice_draw.lto_priv.15
+                0x0000000000004296                ask_yes_no_P
+                0x0000000000004338                set_screen
+                0x000000000000438a                note_off
+ .text          0x000000000000446c     0x10e2 /tmp/cccMJCpa.ltrans4.ltrans.o
+                0x0000000000004590                do_action.lto_priv.94
+ .text          0x000000000000554e      0xa9c /tmp/cccMJCpa.ltrans5.ltrans.o
+                0x000000000000554e                mb.lto_priv.35
+                0x0000000000005582                load_patches_file.lto_priv.20
+                0x0000000000005d3c                w_patchname.lto_priv.34
+                0x0000000000005d5e                save_song_file
+                0x0000000000005e24                dir_scan.lto_priv.19
+                0x0000000000005fbe                base_of.lto_priv.30
+ .text          0x0000000000005fea      0x7f4 /tmp/cccMJCpa.ltrans6.ltrans.o
+                0x0000000000005fea                write_note_cell.lto_priv.102
+                0x000000000000603e                piano_note
+                0x0000000000006098                select_inst
+                0x00000000000060be                move_row.lto_priv.101
+                0x00000000000060ea                undo_swap.lto_priv.96
+                0x0000000000006138                undo_save.lto_priv.100
+                0x0000000000006184                note_on
+                0x00000000000062fa                sync_pat.lto_priv.60
+                0x0000000000006308                varlen.lto_priv.31
+                0x000000000000636a                put.lto_priv.33
+                0x00000000000063ea                put_meta.lto_priv.32
+                0x0000000000006412                export_end
+                0x0000000000006428                ev_begin.lto_priv.82
+                0x0000000000006456                export_ctrl
+                0x0000000000006480                player_frame
+ .text          0x00000000000067de      0x2b0 /tmp/cccMJCpa.ltrans7.ltrans.o
+                0x00000000000067de                ui_dec.constprop.9
+                0x0000000000006828                ui_hex2.constprop.6
+                0x0000000000006868                sr_fill.constprop.3
+                0x00000000000068d6                text_input.constprop.2
+                0x00000000000069f0                ch_shift.constprop.1
+ .text          0x0000000000006a8e      0x132 /tmp/cccMJCpa.ltrans8.ltrans.o
+                0x0000000000006a8e                ui_clear_rows
+                0x0000000000006aac                ui_invert
+                0x0000000000006acc                ui_putc
+                0x0000000000006aee                ui_putsn
+                0x0000000000006b32                ui_inst_name
+                0x0000000000006b84                ui_puts_P
+ .text          0x0000000000006bc0      0x16c uzeboxSoundEngineCore.o
+                0x0000000000006bc0                process_music
+                0x0000000000006bcc                update_sound
+                0x0000000000006d2c                . = ALIGN (0x2)
+ *(SORT(.text.*))
+ *fill*         0x0000000000006d2c       0xd4 
+ .text.waves    0x0000000000006e00      0xa00 uzeboxSoundEngineCore.o
+                0x0000000000006e00                waves
+ .text.SetFontTilesIndex
+                0x0000000000007800        0x6 uzeboxVideoEngineCore.o
+                0x0000000000007800                SetFontTilesIndex
+ .text.GetVsyncFlag
+                0x0000000000007806        0x8 uzeboxVideoEngineCore.o
+                0x0000000000007806                GetVsyncFlag
+ .text.ClearVsyncFlag
+                0x000000000000780e        0xc uzeboxVideoEngineCore.o
+                0x000000000000780e                ClearVsyncFlag
+ .text.WaitUs   0x000000000000781a        0xe uzeboxVideoEngineCore.o
+                0x000000000000781a                WaitUs
+ .text.SetUserPreVsyncCallback
+                0x0000000000007828        0xa uzeboxVideoEngineCore.o
+                0x0000000000007828                SetUserPreVsyncCallback
+ .text.startup  0x0000000000007832     0x2006 /tmp/cccMJCpa.ltrans0.ltrans.o
+                0x0000000000007832                main
+ .text.unlikely
+                0x0000000000009838       0xbe /tmp/cccMJCpa.ltrans1.ltrans.o
+ .text.SetMixerNote
+                0x00000000000098f6       0x2e uzeboxSoundEngineCore.o
+                0x00000000000098f6                SetMixerNote
+ .text.SetMixerWave
+                0x0000000000009924       0x3a uzeboxSoundEngineCore.o
+                0x0000000000009924                SetMixerWave
+ .text.steptable
+                0x000000000000995e       0xfe uzeboxSoundEngineCore.o
+                0x000000000000995e                steptable
+ .text.SpiRamInit
+                0x0000000000009a5c       0x4c spiram.o
+                0x0000000000009a5c                SpiRamInit
+ .text.SpiRamInitGetSize
+                0x0000000000009aa8       0x62 spiram.o
+                0x0000000000009aa8                SpiRamInitGetSize
+ .text.SpiRamReadU8
+                0x0000000000009b0a       0x22 spiram.o
+                0x0000000000009b0a                SpiRamReadU8
+ .text.SpiRamWriteU8
+                0x0000000000009b2c       0x20 spiram.o
+                0x0000000000009b2c                SpiRamWriteU8
+ .text.SpiRamReadU16
+                0x0000000000009b4c       0x2e spiram.o
+                0x0000000000009b4c                SpiRamReadU16
+ .text.SpiRamWriteU16
+                0x0000000000009b7a       0x24 spiram.o
+                0x0000000000009b7a                SpiRamWriteU16
+ .text.SpiRamReadInto
+                0x0000000000009b9e       0x3c spiram.o
+                0x0000000000009b9e                SpiRamReadInto
+ .text.SpiRamWriteFrom
+                0x0000000000009bda       0x2a spiram.o
+                0x0000000000009bda                SpiRamWriteFrom
+ .text.spiram_address
+                0x0000000000009c04       0x1a spiram.o
+ .text.avr-libc
+                0x0000000000009c1e       0x12 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy_P.o)
+                0x0000000000009c1e                memcpy_P
+ .text.avr-libc
+                0x0000000000009c30       0x12 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp_P.o)
+                0x0000000000009c30                strcmp_P
+ .text.avr-libc
+                0x0000000000009c42        0xe /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy_P.o)
+                0x0000000000009c42                strcpy_P
+ .text.libgcc.div
+                0x0000000000009c50       0x18 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodqi4.o)
+                0x0000000000009c50                __udivmodqi4
+ .text.libgcc.div
+                0x0000000000009c68       0x28 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodhi4.o)
+                0x0000000000009c68                __udivmodhi4
+ .text.libgcc.div
+                0x0000000000009c90       0x28 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_divmodhi4.o)
+                0x0000000000009c90                __divmodhi4
+                0x0000000000009c90                _div
+ .text.libgcc.div
+                0x0000000000009cb8       0x44 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_udivmodsi4.o)
+                0x0000000000009cb8                __udivmodsi4
+ .text.libgcc   0x0000000000009cfc        0xc /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_tablejump2.o)
+                0x0000000000009cfc                __tablejump2__
+ .text.libgcc.mul
+                0x0000000000009d08       0x1e /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_umulhisi3.o)
+                0x0000000000009d08                __umulhisi3
+ .text.libgcc.prologue
+                0x0000000000009d26       0x38 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_prologue.o)
+                0x0000000000009d26                __prologue_saves__
+ .text.libgcc.prologue
+                0x0000000000009d5e       0x36 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_epilogue.o)
+                0x0000000000009d5e                __epilogue_restores__
+ .text.avr-libc
+                0x0000000000009d94       0x1a /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcmp.o)
+                0x0000000000009d94                memcmp
+ .text.avr-libc
+                0x0000000000009dae       0x12 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memcpy.o)
+                0x0000000000009dae                memcpy
+ .text.avr-libc
+                0x0000000000009dc0        0xe /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(memset.o)
+                0x0000000000009dc0                memset
+ .text.avr-libc
+                0x0000000000009dce       0x16 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strchr.o)
+                0x0000000000009dce                strchr
+ .text.avr-libc
+                0x0000000000009de4       0x12 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcmp.o)
+                0x0000000000009de4                strcmp
+ .text.avr-libc
+                0x0000000000009df6        0xe /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strcpy.o)
+                0x0000000000009df6                strcpy
+ .text.avr-libc
+                0x0000000000009e04       0x1e /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/libc.a(strncpy.o)
+                0x0000000000009e04                strncpy
+                0x0000000000009e22                . = ALIGN (0x2)
+ *(SORT(.fini9))
+ .fini9         0x0000000000009e22        0x0 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+                0x0000000000009e22                exit
+                0x0000000000009e22                _exit
+ *(SORT(.fini9))
+ *(SORT(.fini8))
+ *(SORT(.fini8))
+ *(SORT(.fini7))
+ *(SORT(.fini7))
+ *(SORT(.fini6))
+ *(SORT(.fini6))
+ *(SORT(.fini5))
+ *(SORT(.fini5))
+ *(SORT(.fini4))
+ *(SORT(.fini4))
+ *(SORT(.fini3))
+ *(SORT(.fini3))
+ *(SORT(.fini2))
+ *(SORT(.fini2))
+ *(SORT(.fini1))
+ *(SORT(.fini1))
+ *(SORT(.fini0))
+ .fini0         0x0000000000009e22        0x4 /usr/lib/gcc/avr/5.4.0/avr5/libgcc.a(_exit.o)
+ *(SORT(.fini0))
+                0x0000000000009e26                _etext = .
+
+.data           0x0000000000800100       0x1c load address 0x0000000000009e26
+                0x0000000000800100                PROVIDE (__data_start, .)
+ *(SORT(.data))
+ .data          0x0000000000800100        0x5 /tmp/cccMJCpa.ltrans0.ltrans.o
+ .data          0x0000000000800105        0x4 /tmp/cccMJCpa.ltrans2.ltrans.o
+ .data          0x0000000000800109        0x4 /tmp/cccMJCpa.ltrans3.ltrans.o
+                0x0000000000800109                mouse_x
+                0x000000000080010a                mouse_y
+                0x000000000080010b                edit_step
+                0x000000000080010c                octave
+ .data          0x000000000080010d        0x3 /tmp/cccMJCpa.ltrans4.ltrans.o
+                0x000000000080010d                r_unget.lto_priv.42
+                0x000000000080010f                redraw
+ *(SORT(.data*))
+ *(SORT(.gnu.linkonce.d*))
+ *(SORT(.rodata))
+ *(SORT(.rodata*))
+ .rodata.str1.1
+                0x0000000000800110        0xc /tmp/cccMJCpa.ltrans0.ltrans.o
+ *(SORT(.gnu.linkonce.r*))
+                0x000000000080011c                . = ALIGN (0x2)
+                0x000000000080011c                _edata = .
+                0x000000000080011c                PROVIDE (__data_end, .)
+
+.bss            0x000000000080011c      0xbf7
+                0x000000000080011c                PROVIDE (__bss_start, .)
+ *(SORT(.bss))
+ .bss           0x000000000080011c      0x7f2 uzeboxVideoEngineCore.o
+                0x000000000080011c                vram
+                0x00000000008008ec                m80_bgclist
+                0x00000000008008ee                m80_fgclist
+                0x00000000008008f0                m80_dlist
+                0x00000000008008f2                m80_cursor
+                0x00000000008008f4                m80_rompal
+                0x00000000008008f6                m80_rampal
+                0x00000000008008fa                sync_phase
+                0x00000000008008fb                sync_pulse
+                0x00000000008008fc                sync_flags
+                0x0000000000800901                first_render_line
+                0x0000000000800902                render_lines_count
+                0x0000000000800903                joypad1_status_lo
+                0x0000000000800905                joypad1_status_hi
+                0x0000000000800907                joypad2_status_lo
+                0x0000000000800909                joypad2_status_hi
+ .bss           0x000000000080090e       0x21 /tmp/cccMJCpa.ltrans0.ltrans.o
+                0x000000000080090e                masterVolume
+                0x000000000080090f                kbd_seen
+ .bss           0x000000000080092f       0x24 /tmp/cccMJCpa.ltrans1.ltrans.o
+ .bss           0x0000000000800953      0x1b3 /tmp/cccMJCpa.ltrans2.ltrans.o
+                0x0000000000800953                kbd_mods
+                0x0000000000800954                cursor.lto_priv.91
+                0x000000000080095d                mouse_present
+                0x000000000080095e                uart_rx_tail
+                0x000000000080095f                midi_activity
+                0x0000000000800960                m_status.lto_priv.89
+                0x0000000000800961                chbuf.lto_priv.88
+                0x0000000000800a6d                ch_mute
+                0x0000000000800a6e                tracks
+ .bss           0x0000000000800b06       0xd1 /tmp/cccMJCpa.ltrans3.ltrans.o
+                0x0000000000800b06                play_pat
+                0x0000000000800b07                play_tick
+                0x0000000000800b08                play_row
+                0x0000000000800b09                keyoff_rec
+                0x0000000000800b0a                held_ch.lto_priv.62
+                0x0000000000800b12                held_src.lto_priv.63
+                0x0000000000800b1a                held_note.lto_priv.61
+                0x0000000000800b22                screen
+                0x0000000000800b23                b1.lto_priv.86
+                0x0000000000800b24                bch.lto_priv.85
+                0x0000000000800b25                b0.lto_priv.84
+                0x0000000000800b26                clip_block_len.lto_priv.87
+                0x0000000000800b27                cur_ch
+                0x0000000000800b28                edit_mode
+                0x0000000000800b29                rec_mode
+                0x0000000000800b2a                play_tempo
+                0x0000000000800b2b                play_speed
+                0x0000000000800b2c                cur_inst
+                0x0000000000800b2d                pe_field
+                0x0000000000800b2e                pe_line
+                0x0000000000800b2f                card_type.lto_priv.107
+                0x0000000000800b30                files.lto_priv.108
+                0x0000000000800b5c                dlist.lto_priv.90
+ .bss           0x0000000000800bd7       0x7c /tmp/cccMJCpa.ltrans4.ltrans.o
+                0x0000000000800bd7                song_speed
+                0x0000000000800bd8                song_restart
+                0x0000000000800bd9                sr_got.lto_priv.50
+                0x0000000000800bdb                song_len
+                0x0000000000800bdc                song_tempo
+                0x0000000000800bdd                m_left.lto_priv.38
+                0x0000000000800be1                rpos.lto_priv.41
+                0x0000000000800be2                rlen.lto_priv.40
+                0x0000000000800be3                r_fh.lto_priv.39
+                0x0000000000800be4                loop_a.lto_priv.70
+                0x0000000000800be6                loop_x.lto_priv.69
+                0x0000000000800be8                chs
+                0x0000000000800c1c                play_mode
+                0x0000000000800c1d                exporting
+                0x0000000000800c1e                ex_done.lto_priv.64
+                0x0000000000800c1f                ex_overflow.lto_priv.68
+                0x0000000000800c20                ex_looped.lto_priv.71
+                0x0000000000800c21                ex_status.lto_priv.66
+                0x0000000000800c22                ex_delta.lto_priv.65
+                0x0000000000800c24                ex_len.lto_priv.67
+                0x0000000000800c26                song_name
+                0x0000000000800c3b                w_err.lto_priv.48
+                0x0000000000800c3c                wlen.lto_priv.47
+                0x0000000000800c3d                w_fh.lto_priv.49
+                0x0000000000800c3e                last_song_file
+                0x0000000000800c4b                cur_pos
+                0x0000000000800c4c                cur_row
+                0x0000000000800c4d                filt.lto_priv.45
+                0x0000000000800c4e                dir_n.lto_priv.43
+                0x0000000000800c4f                dir_sel.lto_priv.44
+                0x0000000000800c50                sd_ok
+ .bss           0x0000000000800c53       0x4f /tmp/cccMJCpa.ltrans5.ltrans.o
+                0x0000000000800c53                vol.lto_priv.51
+ .bss           0x0000000000800ca2        0xc /tmp/cccMJCpa.ltrans6.ltrans.o
+                0x0000000000800ca2                play_rowchanged
+                0x0000000000800ca3                break_row.lto_priv.77
+                0x0000000000800ca4                jump_pos.lto_priv.75
+                0x0000000000800ca5                do_break.lto_priv.78
+                0x0000000000800ca6                do_jump.lto_priv.76
+                0x0000000000800ca7                do_stop.lto_priv.79
+                0x0000000000800ca8                play_pos
+                0x0000000000800ca9                pos_pending.lto_priv.81
+                0x0000000000800caa                tempo_acc.lto_priv.80
+                0x0000000000800cac                multikey
+ .bss           0x0000000000800cae        0x5 /tmp/cccMJCpa.ltrans7.ltrans.o
+                0x0000000000800cae                cc.lto_priv.52
+                0x0000000000800cb2                cur_pat
+ .bss           0x0000000000800cb3       0x19 uzeboxSoundEngineCore.o
+                0x0000000000800cb3                sound_enabled
+                0x0000000000800cb4                mixer
+                0x0000000000800cc7                tr4_params
+                0x0000000000800cc8                tr4_barrel_lo
+                0x0000000000800cc9                tr4_barrel_hi
+ *(SORT(.bss*))
+ *(SORT(COMMON))
+ COMMON         0x0000000000800ccc        0x6 /tmp/cccMJCpa.ltrans1.ltrans.o
+                0x0000000000800ccc                uart_tx_buf
+                0x0000000000800cd0                uart_tx_head
+                0x0000000000800cd1                uart_tx_tail
+ COMMON         0x0000000000800cd2       0x41 /tmp/cccMJCpa.ltrans2.ltrans.o
+                0x0000000000800cd2                uart_rx_head
+                0x0000000000800cd3                uart_rx_buf
+                0x0000000000800d13                PROVIDE (__bss_end, .)
+                0x0000000000009e26                __data_load_start = LOADADDR (.data)
+                0x0000000000009e42                __data_load_end = (__data_load_start + SIZEOF (.data))
+
+.noinit         0x0000000000800d13        0x0
+                [!provide]                        PROVIDE (__noinit_start, .)
+ *(SORT(.noinit*))
+                [!provide]                        PROVIDE (__noinit_end, .)
+                0x0000000000800d13                _end = .
+                [!provide]                        PROVIDE (__heap_start, .)
+
+.eeprom         0x0000000000810000        0x0
+ *(SORT(.eeprom*))
+                0x0000000000810000                __eeprom_end = .
+
+.fuse
+ *(SORT(.fuse))
+ *(SORT(.lfuse))
+ *(SORT(.hfuse))
+ *(SORT(.efuse))
+
+.lock
+ *(SORT(.lock*))
+
+.signature
+ *(SORT(.signature*))
+
+.user_signatures
+ *(SORT(.user_signatures*))
+
+.stab
+ *(SORT(.stab))
+
+.stabstr
+ *(SORT(.stabstr))
+
+.stab.excl
+ *(SORT(.stab.excl))
+
+.stab.exclstr
+ *(SORT(.stab.exclstr))
+
+.stab.index
+ *(SORT(.stab.index))
+
+.stab.indexstr
+ *(SORT(.stab.indexstr))
+
+.comment        0x0000000000000000       0x11
+ *(SORT(.comment))
+ .comment       0x0000000000000000       0x11 /tmp/cccMJCpa.ltrans0.ltrans.o
+                                         0x12 (size before relaxing)
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans1.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans2.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans3.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans4.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans5.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans6.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans7.ltrans.o
+ .comment       0x0000000000000011       0x12 /tmp/cccMJCpa.ltrans8.ltrans.o
+
+.note.gnu.avr.deviceinfo
+                0x0000000000000000       0x3c
+ .note.gnu.avr.deviceinfo
+                0x0000000000000000       0x3c /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+
+.note.gnu.build-id
+ *(SORT(.note.gnu.build-id))
+
+.debug
+ *(SORT(.debug))
+
+.line
+ *(SORT(.line))
+
+.debug_srcinfo
+ *(SORT(.debug_srcinfo))
+
+.debug_sfnames
+ *(SORT(.debug_sfnames))
+
+.debug_aranges  0x0000000000000000      0x270
+ *(SORT(.debug_aranges))
+ .debug_aranges
+                0x0000000000000000       0xf0 uzeboxVideoEngineCore.o
+ .debug_aranges
+                0x00000000000000f0       0x50 uzeboxSoundEngineCore.o
+ .debug_aranges
+                0x0000000000000140      0x130 spiram.o
+
+.debug_pubnames
+ *(SORT(.debug_pubnames))
+
+.debug_info     0x0000000000000000      0x7e9
+ *(SORT(.debug_info) SORT(.gnu.linkonce.wi.*))
+ .debug_info    0x0000000000000000      0x672 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ .debug_info    0x0000000000000672       0x9b uzeboxVideoEngineCore.o
+ .debug_info    0x000000000000070d       0x73 uzeboxSoundEngineCore.o
+ .debug_info    0x0000000000000780       0x69 spiram.o
+
+.debug_abbrev   0x0000000000000000      0x64f
+ *(SORT(.debug_abbrev))
+ .debug_abbrev  0x0000000000000000      0x619 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ .debug_abbrev  0x0000000000000619       0x12 uzeboxVideoEngineCore.o
+ .debug_abbrev  0x000000000000062b       0x12 uzeboxSoundEngineCore.o
+ .debug_abbrev  0x000000000000063d       0x12 spiram.o
+
+.debug_line     0x0000000000000000    0x11007
+ *(SORT(.debug_line) SORT(.debug_line.*) SORT(.debug_line_end))
+ .debug_line    0x0000000000000000       0x1a /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+ .debug_line    0x000000000000001a     0xff9d uzeboxVideoEngineCore.o
+ .debug_line    0x000000000000ffb7      0x59a uzeboxSoundEngineCore.o
+ .debug_line    0x0000000000010551      0xab6 spiram.o
+
+.debug_frame
+ *(SORT(.debug_frame))
+
+.debug_str      0x0000000000000000      0x231
+ *(SORT(.debug_str))
+ .debug_str     0x0000000000000000      0x231 /usr/lib/gcc/avr/5.4.0/../../../avr/lib/avr5/crtatmega644.o
+
+.debug_loc
+ *(SORT(.debug_loc))
+
+.debug_macinfo
+ *(SORT(.debug_macinfo))
+
+.debug_weaknames
+ *(SORT(.debug_weaknames))
+
+.debug_funcnames
+ *(SORT(.debug_funcnames))
+
+.debug_typenames
+ *(SORT(.debug_typenames))
+
+.debug_varnames
+ *(SORT(.debug_varnames))
+
+.debug_pubtypes
+ *(SORT(.debug_pubtypes))
+
+.debug_ranges   0x0000000000000000      0x258
+ *(SORT(.debug_ranges))
+ .debug_ranges  0x0000000000000000       0xe8 uzeboxVideoEngineCore.o
+ .debug_ranges  0x00000000000000e8       0x48 uzeboxSoundEngineCore.o
+ .debug_ranges  0x0000000000000130      0x128 spiram.o
+
+.debug_macro
+ *(SORT(.debug_macro))
+OUTPUT(UzeTracker.elf elf32-avr)
+LOAD linker stubs

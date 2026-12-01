@@ -25,8 +25,7 @@ static void fatal_P(const char* msg){
 
 int main(void){
 	ui_init();
-	InitMusicPlayer(NULL);
-	SetMasterVolume(0xff);
+	InitMusicPlayer(NULL);            /* kernel default master volume, as in games */
 	disk_mount();                     /* also initialises the SPI RAM */
 	if(SpiRamInitGetSize()<2)
 		fatal_P(PSTR("NO 128K SPI RAM"));

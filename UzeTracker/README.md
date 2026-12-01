@@ -223,6 +223,10 @@ Running status keeps it compact. Use it with the default `MUSIC_ENGINE=MIDI`. Pa
 in the song are the tracker's patch numbers, so use the patch bank saved from the same session.
 On the noise channel the note number picks the patch, as the kernel does.
 
+The tracker plays at the kernel's default master volume (`DEFAULT_MASTER_VOL`, 0x6F), the
+level games run at, so a song sounds as loud in the tracker as it will in a game. Versions
+before 1.2.2 played at 0xFF, about 2.3 times louder.
+
 ## Building
 
 ```
