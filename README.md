@@ -10,6 +10,8 @@ InitMusicPlayer(patches);   // patches .inc saved by UzeTracker
 StartSong(song_mysong);     // song .inc exported by UzeTracker
 ```
 
+<img src="UzeTracker.png" alt="UzeTracker v1.2" />
+
 ## Hardware
 
 | Needed | Why |
