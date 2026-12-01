@@ -432,18 +432,46 @@ def uzt_short_name(k):
         nm = '%s AD%02X SR%02X' % (w, k[2], k[3]) + {'static': '', 'arp': ' arp', 'steps': ' steps'}[k[4][0]]
     return nm[:22]
 
-def uzt_grid(ons):
-    """Row length g in C64 frames (1-16, the tracker speed) and its phase: the longest row
-    that puts at least 97% of the notes on a row start without two notes of one channel
-    landing in the same row. Notes off the grid get an EDx (note delay) effect."""
+UZT_FLAM = 2         # drum hits this close (frames) count as one: the noise channel can't layer them
+
+def uzt_clashes(ons, g, origin):
+    """Notes that would share a row with another note of their channel on this grid, not
+    counting drum flams (hits within UZT_FLAM frames: one noise channel plays one of them
+    whatever the grid)."""
+    rows = {}
+    for t, ch in ons: rows.setdefault(((t - origin) // g, ch), []).append(t)
+    n = 0
+    for (r, ch), ts in rows.items():
+        if len(ts) < 2: continue
+        if ch == 3:
+            ts.sort()
+            n += sum(1 for a, b in zip(ts, ts[1:]) if b - a > UZT_FLAM)
+        else:
+            n += len(ts) - 1
+    return n
+
+def uzt_grids(ons):
+    """Row grids to try, best first, as (g, origin): g = row length in C64 frames (1-16,
+    the tracker speed). First the longest row that puts at least 97% of the notes on a
+    row start; then, for songs too long for that, longer rows: first those that keep every
+    note, then those that put two notes of one channel in one row for up to 1% of the
+    notes (the later one is dropped and reported). Drum flams (hits within UZT_FLAM frames,
+    e.g. two SID voices one frame apart) always become one hit, the later one, which is
+    what the noise channel plays in the other outputs too. Notes off the grid get an EDx
+    (note delay) effect, so the timing stays exact on any of them."""
     times = [t for t, ch in ons]
-    for g in range(16, 1, -1):
+    if not times: return [(1, 0)]
+    first, exact, loose = None, [], []
+    for g in range(16, 0, -1):
         phase, n = Counter(t % g for t in times).most_common(1)[0]
-        if n < 0.97 * len(times): continue
         origin = phase if min(times) >= phase else phase - g
-        cells = Counter(((t - origin) // g, ch) for t, ch in ons)
-        if max(cells.values()) == 1: return g, origin
-    return 1, 0
+        extra = uzt_clashes(ons, g, origin)
+        if extra == 0:
+            if first is None and (n >= 0.97 * len(times) or g == 1): first = (g, origin)
+            elif first is None: exact.append((g, origin))
+        elif extra <= len(ons) // 100 and first is None:
+            loose.append((g, origin))
+    return [first] + exact + loose
 
 def uzt_patch_bytes(k):
     cmds = patch_commands(k)
@@ -505,32 +533,35 @@ def write_uzt(path, title, sev, order, loop, end):
                    % (UZT_PLAYCMDS, ', '.join('%02d (%d)' % x for x in long_patches)))
     # --- row grid
     ons = [(t, ch) for t, ch, n, p in evs if n != UZT_OFF]
-    g, origin = uzt_grid(ons)
-    rowof = lambda t: (t - origin) // g
     ls = loop[0] if loop else 0
-    ls_row = max(0, round((ls - origin) / g)) if loop else 0
-    end_row = round((end - origin) / g)
-    if loop and (ls - origin) % g:
-        rep.append('UZT: loop start moved %+d frames onto a row' % (origin + ls_row * g - ls))
-    if (end - origin) % g:
-        rep.append('UZT: loop end moved %+d frames onto a row' % (origin + end_row * g - end))
-    rows = {}
-    dropped = delayed = lifted = 0
-    for t, ch, note, p in evs:
-        r = rowof(t)
-        if r >= end_row: continue
-        tick = (t - origin) % g
-        row = rows.setdefault(r, [None] * 4)
-        if note != UZT_OFF:
-            if row[ch] and row[ch][0] != UZT_OFF: dropped += 1; continue
-            if note < 12: note += 12; lifted += 1
-            row[ch] = (min(note, 127), remap[p], tick)
-            if tick: delayed += 1
-        elif not row[ch]:
-            row[ch] = (UZT_OFF, remap[p], tick)
+    def place(g, origin):
+        rowof = lambda t: (t - origin) // g
+        ls_row = max(0, round((ls - origin) / g)) if loop else 0
+        end_row = round((end - origin) / g)
+        rows = {}
+        dropped = delayed = lifted = flams = 0
+        for t, ch, note, p in evs:
+            r = rowof(t)
+            if r >= end_row: continue
+            tick = (t - origin) % g
+            row = rows.setdefault(r, [None] * 4)
+            if note != UZT_OFF:
+                if row[ch] and row[ch][0] != UZT_OFF:
+                    if ch == 3 and tick - row[ch][2] <= UZT_FLAM:
+                        flams += 1                     # the later drum hit plays
+                        if row[ch][2]: delayed -= 1
+                    else:
+                        dropped += 1; continue
+                if note < 12: note += 12; lifted += 1
+                row[ch] = (min(note, 127), remap[p], tick)
+                if tick: delayed += 1
+            elif not row[ch]:
+                row[ch] = (UZT_OFF, remap[p], tick)
+        return rows, ls_row, end_row, dropped, delayed, lifted, flams
     # --- patterns: intro rows [0, ls_row), then the loop [ls_row, end_row)
     def build(L):
         pats, index, orders = [], {}, []
+        rows, ls_row, end_row = placed[:3]
         for a, b in ((0, ls_row), (ls_row, end_row)):
             for c0 in range(a, b, L):
                 n = min(L, b - c0)
@@ -558,12 +589,30 @@ def write_uzt(path, title, sev, order, loop, end):
                 if key not in index: index[key] = len(pats); pats.append(key)
                 orders.append(index[key])
         return pats, orders
-    for L in (64, 32, 16):
-        pats, orders = build(L)
-        if len(pats) <= UZT_MAXPAT and len(orders) <= UZT_MAXORD: break
-    else:
-        raise SystemExit('UZT: the song needs %d patterns and %d positions (UzeTracker has 64 and 128); '
-                         'try a shorter --seconds or --loop' % (len(pats), len(orders)))
+    grids = uzt_grids(ons)
+    fits = None
+    for g, origin in grids:
+        placed = place(g, origin)
+        for L in (64, 32, 16):
+            pats, orders = build(L)
+            if len(pats) <= UZT_MAXPAT and len(orders) <= UZT_MAXORD:
+                fits = (g, origin, L); break
+        if fits: break
+        if g == grids[0][0]: need = (len(pats), len(orders))
+    if not fits:
+        gmax = max(g for g, o in grids)
+        raise SystemExit('UZT: the song needs %d patterns and %d positions (UzeTracker has 64 and 128). '
+                         'Without repeats, 64 patterns hold about %.0f s of this song; pick a shorter part '
+                         'with --loop START,LENGTH or --seconds' % (need + (64 * 64 * gmax / PAL_HZ,)))
+    g, origin, L = fits
+    rows, ls_row, end_row, dropped, delayed, lifted, flams = placed
+    if g != grids[0][0]:
+        rep.append('UZT: too long at speed %d; using %d-frame rows with EDx delays for the notes in between'
+                   % (grids[0][0], g))
+    if loop and (ls - origin) % g:
+        rep.append('UZT: loop start moved %+d frames onto a row' % (origin + ls_row * g - ls))
+    if (end - origin) % g:
+        rep.append('UZT: loop end moved %+d frames onto a row' % (origin + end_row * g - end))
     restart = len(range(0, ls_row, L))
     hdr = bytearray(0x100)
     hdr[0:4] = b'UZT1'
@@ -578,6 +627,7 @@ def write_uzt(path, title, sev, order, loop, end):
                % (g, g, UZT_TEMPO, end_row, len(orders), len(pats), L, restart, UZT_VOLUME))
     if delayed: rep.append('UZT: %d notes off the row grid use an EDx note delay' % delayed)
     if dropped: rep.append('UZT: %d notes dropped (two notes of one channel in one row)' % dropped)
+    if flams: rep.append('UZT: %d drum flams (hits %d frames apart or less) played as their later hit' % (flams, UZT_FLAM))
     if lifted: rep.append('UZT: %d notes below C-0 raised an octave' % lifted)
     return rep
 
@@ -687,8 +737,9 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
     vf = voice_frames(log)
     notes = describe_notes(vf)
     for n in notes: n['ad'], n['sr'] = coarse_adsr(n['ad'], n['sr'])
+    checked = None
     if forced_loop: loop = forced_loop
-    else: loop = find_note_loop(notes, frames) or find_note_loop_tolerant(notes, frames) or find_tail_loop(notes, frames)
+    else: loop, checked = find_any_loop(notes, frames)
     end = (loop[0] + loop[1]) if loop else frames
     notes = [n for n in notes if n['start'] < end]
     # a long silent tail (e.g. a final chord with a SID release far longer than the
@@ -724,7 +775,9 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
     for v, lst in by_voice.items():
         lst.sort(key=lambda n: n['start'])
         for a, b in zip(lst, lst[1:]): nxt[id(a)] = b['start']
-    for n in notes:
+    # in time order: drums from all three voices share the noise channel, and its program
+    # changes must come before the notes they apply to
+    for n in sorted(notes, key=lambda n: (n['start'], n['voice'])):
         k = instrument_key(n); p = idx[k]
         st, en = n['start'], min(n['end'], end)
         if k[0] == 'noise':
@@ -743,7 +796,13 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
                 tracks[ch].append((max(st + 1, en), bytes([0x80 | ch, note, 0])))
                 sev.append((max(st + 1, en), 'on', ch, note, 0))
     write_midi(out + '.mid', tracks, (loop[0], end) if loop else None)
-    uzt_rep = write_uzt(out + '.uzt', tune.name or out_name(out), sev, order, loop, end) if WRITE_UZT else []
+    uzt_rep = []
+    if WRITE_UZT:
+        try:
+            uzt_rep = write_uzt(out + '.uzt', tune.name or out_name(out), sev, order, loop, end)
+        except SystemExit as e:                       # too big: the other outputs still get written
+            uzt_rep = [str(e).replace('UZT: ', 'UZT: not written: ', 1)]
+            print(uzt_rep[0])
     # Uzebox stream song: C64 frames -> 60 Hz frames (rounded from the exact time, no drift)
     conv = lambda f: int(round(f * 60 / PAL_HZ))
     # program changes in force at the loop start must be re-sent there, so the loop
@@ -783,6 +842,8 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
     rep = []
     rep.append('tune: %s' % tune.name)
     rep.append('loop: %s' % ('starts %.2f s, length %.2f s' % (loop[0] / PAL_HZ, loop[1] / PAL_HZ) if loop else 'none found in %.0f s (whole capture used)' % (frames / PAL_HZ)))
+    if loop and checked is not None and checked < loop[1]:
+        rep.append('loop: only %.0f s of the repeat fit in the capture and were checked; the rest of the song may differ the next time round' % (checked / PAL_HZ))
     rep.append('notes: %d (voice 1 %d, voice 2 %d, voice 3 %d; %d drum hits)' % (len(notes),
                *[sum(1 for n in notes if n['voice'] == v and n['kind'] != 'noise') for v in range(3)],
                sum(1 for n in notes if n['kind'] == 'noise')))
@@ -801,7 +862,7 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
     print('\n'.join(rep))
     print('stream song: %d bytes (this goes into ikspi.bin), loop restarts at offset %d' % (len(stream), loop_off))
     print('wrote %s.mid, %s_patches.inc, %s_report.txt, %s_stream.bin, %s_stream.h' % (out, out, out, out, out))
-    if WRITE_UZT: print('wrote %s.uzt (UzeTracker song)' % out)
+    if WRITE_UZT and not uzt_rep[0].startswith('UZT: not written'): print('wrote %s.uzt (UzeTracker song)' % out)
 
 def out_name(out):
     import os, re
@@ -815,12 +876,21 @@ def describe_key(k):
     ptxt = {'static': 'plain', 'arp': 'arpeggio %s' % (pat[2],) if pat[0] == 'arp' else '', 'steps': 'pitch steps'}[pat[0]]
     return '%s, AD %02X SR %02X, %s' % (names[k[1]], k[2], k[3], ptxt)
 
+def find_any_loop(notes, frames):
+    """(loop, checked): the loop as (start, length) or None, and how many frames of the
+    repeat were compared. find_tail_loop, the last resort, accepts a loop when at least a
+    minute of it repeats; the rest of the song may differ when it comes round."""
+    loop = find_note_loop(notes, frames) or find_note_loop_tolerant(notes, frames)
+    if loop: return loop, loop[1]
+    loop = find_tail_loop(notes, frames)
+    return loop, (frames - loop[0] - loop[1]) if loop else 0
+
 def song_summary(tune, frames):
     """One line about a sub-tune: notes, voices, and its length / loop."""
     log = capture(tune, frames)
     notes = describe_notes(voice_frames(log))
     if not notes: return 'silent (no notes in %.0f s)' % (frames / PAL_HZ)
-    loop = find_note_loop(notes, frames) or find_note_loop_tolerant(notes, frames) or find_tail_loop(notes, frames)
+    loop, checked = find_any_loop(notes, frames)
     voices = sorted(set(n['voice'] + 1 for n in notes))
     drums = any(instrument_key(n)[0] == 'noise' for n in notes)
     last = max(n['end'] for n in notes) / PAL_HZ
@@ -831,6 +901,7 @@ def song_summary(tune, frames):
         looped = sum(1 for n in notes if ls <= n['start'] < end)
         if looped:
             what = 'loops: intro %.2f s, loop %.2f s' % (ls / PAL_HZ, ll / PAL_HZ)
+            if checked < ll: what += ' *%.0f s checked' % (checked / PAL_HZ)
         else:
             what = 'plays once, %.1f s' % last
     elif last < frames / PAL_HZ - 10:
@@ -838,7 +909,7 @@ def song_summary(tune, frames):
         what = 'plays once, %.1f s' % last
     else:
         n_in = len(notes)
-        what = 'no loop found in %.0f s: try a longer --seconds' % (frames / PAL_HZ)
+        what = 'no loop found in %.0f s' % (frames / PAL_HZ)
     return '%5d  %-6s %-5s %s' % (n_in, ''.join(map(str, voices)), 'yes' if drums else 'no', what)
 
 def list_songs(path, frames):
@@ -856,6 +927,10 @@ def list_songs(path, frames):
         t = load_psid(path, n)
         cia |= t.timing == 'CIA'
         print('  %4d %-6s %s' % (n, t.timing, song_summary(t, frames)))
+    print('\n  * the loop was found from only the part of the repeat inside the capture; the rest\n'
+          '    of the song may differ when it comes round. No loop: convert uses the whole\n'
+          '    capture and restarts from the top. --loop START,LENGTH (seconds) sets a loop by hand.\n'
+          '    A longer --seconds can find loops after long intros, but takes much longer.')
     if cia:
         print('\n  CIA: the player is driven by a timer, not the 50 Hz frame; sid2uze calls it once a\n'
               '  frame, so these songs may play at the wrong speed.')

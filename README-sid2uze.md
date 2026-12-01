@@ -38,7 +38,17 @@ Many .sid files hold several songs: the title tune, in-game music, jingles. List
        1 VBI      989  123    yes   loops: intro 0.92 s, loop 48.00 s
        2 VBI       55  123    yes   plays once, 7.4 s
        ...
-       7 VBI     3246  123    yes   no loop found in 300 s: try a longer --seconds
+       5 VBI     2906  123    yes   loops: intro 0.18 s, loop 237.96 s *62 s checked
+       ...
+       7 VBI     3246  123    yes   no loop found in 300 s
+
+A * marks a loop found from only part of the repeat (the capture holds the start of the
+second time round, not all of it): the rest of the song may differ when it comes round.
+Some players never repeat exactly (Last Ninja 2's later passes run at a slightly different
+length and transposition), so for those this "first pass" loop is the best there is. With
+no loop, convert uses the whole capture and restarts from the top; --loop START,LENGTH
+sets one by hand. A longer --seconds can find loops after long intros, but list and
+convert get much slower (minutes per song at 900 s).
 
 --song picks what to convert: one song (--song 3), a list (--song 1,4,7), a range
 (--song 2-5) or every song (--song all). The default is the file's start song. With more
@@ -71,7 +81,13 @@ SONGS). Copy it to the SD card under an 8.3 name.
   default 70) sets that volume: at the 100 the MIDI and stream outputs use, four loud SID
   voices clip the Uzebox mixer.
 - Limits: 64 patterns and 128 positions. If a tune needs more, sid2uze tries 32- and 16-row
-  patterns before giving up; shorten it with --seconds or --loop.
+  patterns, then longer rows with EDx delays for the notes in between (timing stays
+  exact; a few notes that would share a row with another on the same channel are dropped,
+  at most 1%). If nothing fits, the .uzt is skipped with a warning saying how many seconds
+  would fit; the other files are still written. Shorten it with --seconds or --loop.
+- Drum flams, two drum hits up to 2 frames apart (often two SID voices), become one hit,
+  the later one: one noise channel can't play both, and that is what the MIDI and stream
+  outputs sound like too.
 
 How it converts
 - Notes come from the gate bit (a gate cleared and set again in one frame retriggers);
