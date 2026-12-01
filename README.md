@@ -227,16 +227,21 @@ On the noise channel the note number picks the patch, as the kernel does.
 
 ## Building
 
+It is currently required that you patch your Uzebox kernel before you build UzeTracker.
+
+Copy `uzebox-kernel.patch` into the root of your Uzebox repository source tree and run:
+
+`git apply uzebox-kernel.patch`
+
+To patch your Uzebox kernel for use with UzeTracker. See below for details of what this patch does.
+
+Copy the UzeTracker dir within the UzeTracker repo into your uzebox/demos dir then run:
+
 ```
 cd demos/UzeTracker/default
+make clean
 make
 ```
-
-`uzetracker.x` (a copy of the avr5 linker script) puts the 20KB mode 80 code tiles at
-0xA000-0xEFFF, ending exactly where Bootloader 5 starts, so no 512-byte alignment padding
-is lost; all other code and data must fit below 0xA000 (the linker reports any overflow).
-Currently 40,534 of those 40,960 bytes are used. Other size measures: LTO,
-`-mcall-prologues`, `--sort-section=alignment` and the kernel's `SONG_PLAYER=0`.
 
 ## Kernel changes (`uzebox-kernel.patch`)
 
