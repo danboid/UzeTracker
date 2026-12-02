@@ -20,15 +20,17 @@ BAR = 16               # 16ths per bar
 
 # ---------------------------------------------------------------- patches
 # (name, type, [(wait, cmd, param), ...])   type 0 = wave, 1 = noise
+# PC_NOTE_HOLD stops the patch from the next frame until the note is released, so the
+# release after it needs a wait of 1: with 0 it runs straight away, in the same frame.
 PATCHES = [
     ("Sky Lead (tremolo)", 0, [(0,"PC_WAVE",9),(0,"PC_ENV_VOL",150),(0,"PC_TREMOLO_LEVEL",56),
-                               (0,"PC_TREMOLO_RATE",28),(1,"PC_NOTE_HOLD",0),(0,"PC_ENV_SPEED",-10)]),
+                               (0,"PC_TREMOLO_RATE",28),(1,"PC_NOTE_HOLD",0),(1,"PC_ENV_SPEED",-10)]),
     ("Twang Guitar", 0,        [(0,"PC_WAVE",1),(0,"PC_ENV_VOL",150),(0,"PC_ENV_SPEED",-16)]),
     ("Echo Guitar", 0,         [(0,"PC_WAVE",7),(0,"PC_ENV_VOL",120),(0,"PC_ENV_SPEED",-24),
                                 (3,"PC_ENV_VOL",70),(0,"PC_ENV_SPEED",-12),(4,"PC_ENV_VOL",40),(0,"PC_ENV_SPEED",-6)]),
     ("Space Bass", 0,          [(0,"PC_WAVE",2),(0,"PC_ENV_VOL",190),(0,"PC_ENV_SPEED",-5)]),
     ("Organ Pad", 0,           [(0,"PC_WAVE",6),(0,"PC_ENV_VOL",40),(0,"PC_ENV_SPEED",12),
-                                (10,"PC_ENV_SPEED",0),(0,"PC_ENV_VOL",110),(0,"PC_NOTE_HOLD",0),(0,"PC_ENV_SPEED",-8)]),
+                                (10,"PC_ENV_SPEED",0),(0,"PC_ENV_VOL",110),(0,"PC_NOTE_HOLD",0),(1,"PC_ENV_SPEED",-8)]),
     ("Kick", 1,                [(0,"PC_NOISE_PARAMS",8),(0,"PC_ENV_VOL",150),(0,"PC_ENV_SPEED",-40),
                                 (1,"PC_NOISE_PARAMS",11),(1,"PC_NOISE_PARAMS",14),(3,"PC_NOTE_CUT",0)]),
     ("Snare", 1,               [(0,"PC_NOISE_PARAMS",5),(0,"PC_ENV_VOL",130),(0,"PC_ENV_SPEED",-22),
@@ -42,8 +44,8 @@ PATCHES = [
     # general purpose extras
     ("Piano", 0,               [(0,"PC_WAVE",8),(0,"PC_ENV_VOL",240),(0,"PC_ENV_SPEED",-7)]),
     ("Soft Strings", 0,        [(0,"PC_WAVE",0),(0,"PC_ENV_VOL",30),(0,"PC_ENV_SPEED",8),(18,"PC_ENV_SPEED",0),
-                                (0,"PC_TREMOLO_LEVEL",24),(0,"PC_TREMOLO_RATE",20),(0,"PC_NOTE_HOLD",0),(0,"PC_ENV_SPEED",-6)]),
-    ("Square Lead", 0,         [(0,"PC_WAVE",4),(0,"PC_ENV_VOL",200),(0,"PC_NOTE_HOLD",0),(0,"PC_ENV_SPEED",-12)]),
+                                (0,"PC_TREMOLO_LEVEL",24),(0,"PC_TREMOLO_RATE",20),(0,"PC_NOTE_HOLD",0),(1,"PC_ENV_SPEED",-6)]),
+    ("Square Lead", 0,         [(0,"PC_WAVE",4),(0,"PC_ENV_VOL",200),(0,"PC_NOTE_HOLD",0),(1,"PC_ENV_SPEED",-12)]),
     ("Pluck Bass", 0,          [(0,"PC_WAVE",3),(0,"PC_ENV_VOL",255),(0,"PC_ENV_SPEED",-14)]),
     ("Bell", 0,                [(0,"PC_WAVE",0),(0,"PC_ENV_VOL",255),(0,"PC_ENV_SPEED",-4),(1,"PC_NOTE_UP",12),
                                 (1,"PC_NOTE_DOWN",12)]),

@@ -621,6 +621,7 @@ void editor_key(const kev_t* ev){
 
 	/* releases: only the music keyboard cares */
 	if(ev->flags&KEV_UP){
+		if(key==K_ENTER && screen==SCREEN_PATCH){ note_off(60,0); return; }
 		n=piano_note(key);
 		if(n && n!=NOTE_OFF) note_off(n,0);
 		return;

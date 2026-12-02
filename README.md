@@ -43,7 +43,7 @@ required. Patches live in SPI RAM too. That needs a small kernel change, describ
 
 One build works with any amount of SPI RAM. At start-up the tracker asks the kernel
 (`SpiRamInitGetSize()`) how much there is, and the title bar shows how many patterns that
-gives, e.g. `UZETRACKER 1.2.4  080 PATTERNS`:
+gives, e.g. `UZETRACKER 1.2.5  080 PATTERNS`:
 
 | SPI RAM | Patterns | Song positions |
 |---|---|---|
@@ -67,7 +67,7 @@ and the song in memory is kept. Saving and loading take about 0.2 s per pattern.
 ## Screen
 
 ```
- UZETRACKER 1.2.4  080 PATTERNS
+ UZETRACKER 1.2.5  080 PATTERNS
  POS / PATT / LEN / SPEED / TEMPO  -+     PLAY  STOP  EDIT        | PATCH nn -+   TYPE
                                           PATTERN RECORD DISK OP  | name
                                           PATCH ED POS +/- UNDO   | CMDS  SONG
@@ -203,7 +203,7 @@ It edits the current patch's command list (`WAIT frames, COMMAND, PARAM`, ending
 * Up/Down/Left/Right select line and field. `=` / `-` (keypad `+`/`-`) change the value, Shift = 10
   (on the command field they step through the commands). `N` negates a signed parameter.
 * Ins inserts a command, Del deletes one, Tab switches WAVE / NOISE, Alt+N renames,
-  Enter plays C-4
+  Enter plays C-4 while held
 * Mouse: click a field to select it, then left/right click to change it. The header line
   has the patch name (click to rename), the WAVE / NOISE type, PLAY / EDIT and **EXIT**
 

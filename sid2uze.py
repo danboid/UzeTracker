@@ -357,7 +357,8 @@ def patch_commands(key):
                 d = x - prev
                 if d > 0: out.append((1, 'PC_NOTE_UP', d))
                 elif d < 0: out.append((1, 'PC_NOTE_DOWN', -d))
-                else: out.append((1, 'PC_NOTE_HOLD', 0))
+                else: out.append((1, 'PC_NOTE_UP', 0))      # a frame with no change (PC_NOTE_HOLD
+                                                             # would stop the patch until note-off)
                 prev = x
             return out, prev
         if pattern[0] == 'arp':
@@ -374,7 +375,7 @@ def patch_commands(key):
             cmds.append((0, 'PC_LOOP_END', len(body)))
         elif pattern[0] == 'steps':
             st, _ = steps(pattern[1][1:], pattern[1][0])
-            cmds += [c for c in st if c[1] != 'PC_NOTE_HOLD']
+            cmds += [c for c in st if c[2] != 0]
     return cmds
 
 # ------------------------------------------------------------------ Uzebox stream format

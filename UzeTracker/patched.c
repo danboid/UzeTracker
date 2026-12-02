@@ -145,7 +145,7 @@ void patched_key(const kev_t* ev){
 		case K_PGDN: pe_line = pe_line+PE_LINES<n?pe_line+PE_LINES:n; redraw|=RD_SCREEN; return;
 		case K_LEFT: if(pe_field) pe_field--; redraw|=RD_SCREEN; return;
 		case K_RIGHT:if(pe_field<2) pe_field++; redraw|=RD_SCREEN; return;
-		case K_ENTER: note_on(60,127,0); note_off(60,0); return;
+		case K_ENTER: if(!(ev->flags&KEV_REPEAT)) note_on(60,127,0); return;   /* C-4 while held */
 		case K_INS: {
 			u8 c[3]={0,PC_ENV_SPEED,0};
 			if(pe_line<n) cmd_get(pe_line,c);
