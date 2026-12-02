@@ -17,7 +17,7 @@
 #include <uzebox.h>
 #include <spiram.h>
 
-#define VERSION_STR "1.2.2"
+#define VERSION_STR "1.2.3"
 
 /*---------------------------------------------------------------------------
  * Song geometry
@@ -318,6 +318,7 @@ typedef struct { u8 key; u8 flags; u8 mods; } kev_t;
 
 void kbd_vsync(void);              /* call from VSYNC callback */
 bool kbd_get(kev_t* ev);
+void kbd_push_key(u8 key);
 extern volatile u8 kbd_mods;
 extern volatile bool kbd_seen;
 char kbd_ascii(u8 key,u8 mods);    /* printable char or 0 */
@@ -330,6 +331,7 @@ extern u8 mouse_x, mouse_y;        /* character cell */
 extern bool mouse_present;
 #define MB_LEFT  1
 #define MB_RIGHT 2
+#define MB_START 4      /* joypad START: sent as ESC */
 u8 mouse_update(void);
 void mouse_init(void);             /* returns newly pressed buttons */
 extern u8 mouse_buttons;

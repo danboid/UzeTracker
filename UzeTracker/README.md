@@ -106,12 +106,16 @@ Left click presses panel buttons and the `-+` value buttons (right click = steps
 moves the pattern cursor (right click plays that row), selects patches in the list
 (right click previews), toggles channel mute on the channel header, and picks files in
 Disk Op (click again to load). `POS +/-` inserts (left) or deletes (right) a song position.
+Disk Op and the patch editor have an **EXIT** button at the right of their header line;
+clicking their panel button (DISK OP / PATCH ED) again also goes back.
 
 The SNES mouse is read with the hardware-tested timing of Fear Campaign (Hyperkin mice):
 sample right after the clock falls, about 6.6us per bit, once per frame in the main loop.
 
 With a joypad instead, the D-pad moves the pointer one character (hold to repeat, hold Y
-for 4 at a time), **A** = left click and **B** = right click. The PS/2 keyboard stays on port 2.
+for 4 at a time), **A** = left click, **B** = right click and **START** = Esc: it leaves
+Disk Op and the patch editor and cancels questions and name prompts. The PS/2 keyboard
+stays on port 2.
 
 ## Effects
 

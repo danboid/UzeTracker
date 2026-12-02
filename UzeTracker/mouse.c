@@ -80,7 +80,7 @@ u8 mouse_update(void){
 		if(joy&MOUSE_RIGHT) b|=MB_RIGHT;
 	}else if(joy){
 		/* joypad: D-pad moves the pointer one character (auto-repeat, Y = 4),
-		   A = left click, B = right click */
+		   A = left click, B = right click, START = ESC */
 		if(joy&(BTN_UP|BTN_DOWN|BTN_LEFT|BTN_RIGHT)){
 			if(rep==0 || (rep>=15 && !(rep&3))){
 				u8 st=(joy&BTN_Y)?32:8;
@@ -93,6 +93,7 @@ u8 mouse_update(void){
 		}else rep=0;
 		if(joy&BTN_A) b|=MB_LEFT;
 		if(joy&BTN_B) b|=MB_RIGHT;
+		if(joy&BTN_START) b|=MB_START;
 	}else if(!mouse_present){
 		return 0;
 	}
@@ -103,6 +104,8 @@ u8 mouse_update(void){
 	mouse_y=py>>3;
 	pressed=b&~mouse_buttons;
 	mouse_buttons=b;
+	if(pressed&MB_START) kbd_push_key(K_ESC);
+	pressed&=MB_LEFT|MB_RIGHT;
 
 	cursor.x=mouse_x;
 	cursor.y=mouse_y;

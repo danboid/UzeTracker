@@ -8,6 +8,7 @@
  *  and right modifier keys apart (ProTracker uses Right Alt/Ctrl/Shift for
  *  play song / play pattern / record).
  */
+#include <avr/interrupt.h>
 #include "tracker.h"
 
 #define KB_SEND_END 0x01
@@ -120,6 +121,13 @@ void kbd_vsync(void){
 		if(sc==0) break;
 		decode(sc);
 	}
+}
+
+/* a key press from elsewhere (joypad START = ESC); the queue is also filled in VSYNC */
+void kbd_push_key(u8 key){
+	u8 s=SREG; cli();
+	push(key,0);
+	SREG=s;
 }
 
 bool kbd_get(kev_t* ev){

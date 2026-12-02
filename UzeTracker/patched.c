@@ -62,7 +62,8 @@ void patched_draw(void){
 	ui_inst_name(10,7,cur_inst);
 	ui_puts_P(33,7,type==0?PSTR("WAVE "):type==1?PSTR("NOISE"):PSTR("PCM  "),INV);
 	ui_puts_P(40,7,edit_mode?PSTR(" EDIT "):PSTR(" PLAY "),edit_mode?INV:0);
-	ui_puts_P(47,7,PSTR("TAB:type ALT+N:name INS/DEL =/-"),0);
+	ui_puts_P(47,7,PSTR("ALT+N:name INS/DEL =/-"),0);
+	ui_puts_P(76,7,PSTR("EXIT"),INV);
 
 	if(pe_line<pe_top) pe_top=pe_line;
 	if(pe_line>=pe_top+PE_LINES) pe_top=pe_line-PE_LINES+1;
@@ -174,6 +175,7 @@ void patched_mouse(u8 x,u8 y,u8 btn){
 		if(x>=10 && x<32) rename_inst();
 		else if(x>=33 && x<38) toggle_type();
 		else if(x>=40 && x<46){ edit_mode=!edit_mode; redraw|=RD_SCREEN|RD_PANEL; }
+		else if(x>=76) set_screen(SCREEN_PATTERN);
 		return;
 	}
 	u8 k=pe_top+(y-PAT_Y0);

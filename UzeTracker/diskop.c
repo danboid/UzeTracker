@@ -148,12 +148,13 @@ void diskop_enter(void){
 	if(!sd_ok) ui_status_P(PSTR("NO SD CARD - PRESS R"));
 }
 
-static const u8 dk_btn[9][2] PROGMEM = {{32,4},{37,9},{47,12},{60,6},{67,3},{71,6},{9,7},{16,9},{25,6}};
+/* LOAD SAVE-SONG SAVE-PATCHES EXPORT NEW RESCAN, [SONGS][PATCHES][MIDI], EXIT */
+static const u8 dk_btn[10][2] PROGMEM = {{24,4},{29,9},{39,12},{52,6},{59,3},{63,6},{1,7},{8,9},{17,6},{76,4}};
 
 void diskop_draw(void){
 	ui_clear_rows(7,PAT_VIS+1);
-	ui_puts_P(1,7,PSTR("DISK OP [SONGS][PATCHES][MIDI] LOAD SAVE SONG SAVE PATCHES EXPORT NEW RESCAN"),0);
-	for(u8 i=0;i<9;i++) if(i!=6+filt) ui_invert(pgm_read_byte(&dk_btn[i][0]),7,pgm_read_byte(&dk_btn[i][1]));
+	ui_puts_P(1,7,PSTR("[SONGS][PATCHES][MIDI] LOAD SAVE SONG SAVE PATCHES EXPORT NEW RESCAN       EXIT"),0);
+	for(u8 i=0;i<10;i++) if(i!=6+filt) ui_invert(pgm_read_byte(&dk_btn[i][0]),7,pgm_read_byte(&dk_btn[i][1]));
 	u8 first=(dir_sel/DIR_VIS)*DIR_VIS;
 	char nm[13];
 	if(dir_n==0){
@@ -711,9 +712,10 @@ void diskop_key(const kev_t* ev){
 void diskop_mouse(u8 x,u8 y,u8 btn){
 	(void)btn;
 	if(y==7){
-		for(u8 i=0;i<9;i++){
+		for(u8 i=0;i<10;i++){
 			u8 bx=pgm_read_byte(&dk_btn[i][0]);
 			if(x>=bx && x<bx+pgm_read_byte(&dk_btn[i][1])){
+				if(i==9){ set_screen(SCREEN_PATTERN); return; }
 				if(i>=6){ filt=i-6; dir_scan(); } else do_action(i);
 			}
 		}
