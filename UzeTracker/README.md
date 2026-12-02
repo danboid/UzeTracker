@@ -10,11 +10,20 @@ InitMusicPlayer(patches);   // patches .inc saved by UzeTracker
 StartSong(song_mysong);     // song .inc exported by UzeTracker
 ```
 
+UzeTracker includes `sid2uze.py`, a Python tool that converts C64 `.sid` music to UzeTracker
+`.uzt` songs (and to MIDI files and Uzebox patch banks).
+
+The Uzebox sound engine is missing a few features and filters of the SID so don't expect
+perfect conversions, especially if the tracks are quite complex. See README-sid2uze.md for
+more information and example commands.
+
+<img src="UzeTracker.png" alt="UzeTracker v1.2" />
+
 ## Hardware
 
 | Needed | Why |
 |---|---|
-| **128K SPI RAM** (or more) | Song data: 80 patterns (255 with more SPI RAM, e.g. UzeTang's 8 MB) x 64 rows x 4 channels, 255 positions, 64 patches, clipboards, export buffer |
+| **128K SPI RAM** (or more) | Song data: 80 patterns x 64 rows x 4 channels (255 patterns with more SPI RAM, e.g. UzeTang's 8 MB), 255 song positions, 64 patches, clipboards, export buffer |
 | **SD card, FAT16** | Songs, patch banks and exports (UzeFS) |
 | PS/2 keyboard + Uzebox keyboard interface, **controller port 2** | All editing, and the music keyboard |
 | SNES mouse **or joypad**, **controller port 1** (optional) | Pointer: click buttons, values, pattern cells, patch list and files |
@@ -25,40 +34,40 @@ show the cursor, buttons and selections.
 
 ### Does it fit in 4KB?
 
-The program does: 3,051 bytes of static RAM (2,000 of them are the 80x25 screen),
+The program does: 3,092 bytes of static RAM (2,000 of them are the 80x25 screen),
 which leaves about 1KB for the stack. The **song** does not. One 64-row pattern is
 1KB, so without SPI RAM there would be room for less than one pattern, so SPI RAM is
 required. Patches live in SPI RAM too. That needs a small kernel change, described below.
 
 ### SPI RAM size
 
-One build works with any SPI RAM size. At start-up `SpiRamInitGetSize()` tells the tracker
-how much there is, and the title bar shows how many patterns that gives:
+One build works with any amount of SPI RAM. At start-up the tracker asks the kernel
+(`SpiRamInitGetSize()`) how much there is, and the title bar shows how many patterns that
+gives, e.g. `UZETRACKER 1.2.4  080 PATTERNS`:
 
-| SPI RAM | Patterns | Positions |
+| SPI RAM | Patterns | Song positions |
 |---|---|---|
 | 128 KB (stock Uzebox) | 80 | 255 |
 | 8 MB (UzeTang FPGA Uzebox) | 255 | 255 |
 
-The first 128 KB is laid out the same either way, so files and code paths don't change:
+Pattern and position numbers are one byte each (in the tracker and in `.UZT` files), so 255
+is the most either can be, even with 8 MB. The first 128 KB is laid out the same either way:
 
 | Address | Size | |
 |---|---|---|
-| 0x00000 | 16 KB | song header, 255 positions, 64 patches, undo, clipboards, Disk Op file list |
+| 0x00000 | 16 KB | song header, positions, 64 patches, undo, clipboards, Disk Op file list |
 | 0x04000 | 80 KB | patterns 0-79 |
-| 0x18000 | 4 KB | export loop table (16 bytes per position) |
+| 0x18000 | 4 KB | export loop table |
 | 0x19000 | 28 KB | scratch: building an export, parsing `.inc` files, loading a song header |
 | 0x20000 | 175 KB | patterns 80-254, when the SPI RAM is bigger than 128 KB |
 
-Pattern and position numbers are one byte each (in the tracker and in `.UZT` files), so
-255 is the most either can be, even with 8 MB. A song with more patterns than the machine
-holds won't load ("SONG NEEDS MORE SPI RAM"); the song in memory is kept. An exported song
-can be up to 28 KB, more than a game's flash usually has room for. Saving and loading take
-about 0.2 s per pattern: around 25 s to save a 117-pattern song.
+A song with more patterns than the machine holds won't load ("SONG NEEDS MORE SPI RAM"),
+and the song in memory is kept. Saving and loading take about 0.2 s per pattern.
 
 ## Screen
 
 ```
+ UZETRACKER 1.2.4  080 PATTERNS
  POS / PATT / LEN / SPEED / TEMPO  -+     PLAY  STOP  EDIT        | PATCH nn -+   TYPE
                                           PATTERN RECORD DISK OP  | name
                                           PATCH ED POS +/- UNDO   | CMDS  SONG
@@ -68,6 +77,7 @@ about 0.2 s per pattern: around 25 s to save a 117-pattern song.
    15 visible rows, the current row in the middle (as in ProTracker)
 ```
 
+`REST` is the restart position: where the song continues after its last position.
 Each cell is `note patch effect`, e.g. `C-4 03 C20`. Notes use MIDI octaves (C-4 = 60).
 `OFF` is a key release (note-off).
 
@@ -114,7 +124,8 @@ releases the note.
 | Ctrl+U | Undo the last pattern edit |
 | Ctrl+A / Ctrl+Q, Alt+Z X C V | Mute channel / unmute all, toggle channels 1-4 |
 | Ctrl+S | Save song to its file |
-| Alt+D / Alt+S | Disk op / patch editor (press again or Esc to go back) |
+| Alt+D / Alt+S | Disk Op / patch editor (press again, Esc or joypad START to go back) |
+| Esc | Back to the pattern editor; clears the block mark |
 | Alt+O / Alt+K | Toggle key-off recording / clear current patch |
 
 Differences from PT 2.3: F1/F2 step the keyboard octave (0-7) instead of choosing
@@ -168,7 +179,7 @@ export plays exactly like the tracker.
 
 ## Demo song and default patches
 
-`sd/` holds the files for the root of the SD card:
+`sd/` holds the files for the root of the SD card, including `UzeTracker.uze`:
 
 * `PATCHES.INC` is the default patch bank, loaded automatically at start-up. 00-09 are the
   demo song's patches (tremolo lead, twang and echo guitar, bass, organ pad, kick, snare,
@@ -191,8 +202,10 @@ It edits the current patch's command list (`WAIT frames, COMMAND, PARAM`, ending
 * Space switches between **PLAY** (the music keyboard and MIDI preview the patch) and **EDIT**
 * Up/Down/Left/Right select line and field. `=` / `-` (keypad `+`/`-`) change the value, Shift = 10
   (on the command field they step through the commands). `N` negates a signed parameter.
-* Ins inserts a command, Del deletes one, Tab switches WAVE / NOISE, Alt+N renames
-* Mouse: click a field to select it, then left/right click to change it
+* Ins inserts a command, Del deletes one, Tab switches WAVE / NOISE, Alt+N renames,
+  Enter plays C-4
+* Mouse: click a field to select it, then left/right click to change it. The header line
+  has the patch name (click to rename), the WAVE / NOISE type, PLAY / EDIT and **EXIT**
 
 Edits are heard on the next note. Up to 31 commands are stored. The playback buffer
 holds the first 20 commands, and the editor marks any command past that with `!`.
@@ -201,10 +214,14 @@ tracker runs 4 channels (see Limitations).
 
 ## Disk Op (Alt+D)
 
-Shows the card's `.UZT` songs, `.INC` patch banks or `.MID` MIDI files (Tab switches).
+Shows the card's `.UZT` songs, `.INC` patch banks or `.MID` MIDI files, up to 96 files
+in the card's root folder. The header line has a button for each list and action below,
+and **EXIT**.
 
 | Key | |
 |---|---|
+| Tab | Next list: SONGS, PATCHES, MIDI |
+| Up / Down, Left / Right, Home / End | Move through the list (Left/Right = a page) |
 | Enter / L | Load the song or patch bank, or import the MIDI file |
 | S | Save song as `NAME.UZT` |
 | P | Save patches as `NAME.INC` |
@@ -230,7 +247,7 @@ are kept.
 
 * **No file size limit.** The file is streamed from the card twice (pass 1 finds the
   channels in use, pass 2 writes notes), so nothing is buffered. What limits a file is
-  the song length: 80 patterns x 64 rows = 5120 rows = 1,280 quarter notes (320 bars of
+  the song length: 80 patterns x 64 rows = 5,120 rows = 1,280 quarter notes (320 bars of
   4/4, about 10.5 minutes at 120 BPM), or 255 patterns (about 34 minutes) with 8 MB of SPI
   RAM. Anything later is cut, and the status line says so.
 * 4 rows per quarter note (16th notes) at speed 6, so tracker tempo = MIDI BPM. Shorter
@@ -252,7 +269,8 @@ The result is the kernel MIDI-engine stream (60 ticks/s) that `midiconv` makes, 
 `S`/`E` loop markers where the song loops back (end of the order list, or a backwards `Bxx`).
 Running status keeps it compact. Use it with the default `MUSIC_ENGINE=MIDI`. Patch numbers
 in the song are the tracker's patch numbers, so use the patch bank saved from the same session.
-On the noise channel the note number picks the patch, as the kernel does.
+On the noise channel the note number picks the patch, as the kernel does. An export
+can be up to 28 KB, more than a game's flash usually has room for.
 
 The tracker plays at the kernel's default master volume (`DEFAULT_MASTER_VOL`, 0x6F), the
 level games run at, so a song sounds as loud in the tracker as it will in a game. Versions
@@ -260,21 +278,25 @@ before 1.2.2 played at 0xFF, about 2.3 times louder.
 
 ## Building
 
+It is currently required that you patch your Uzebox kernel before you build UzeTracker.
+
+Copy `uzebox-kernel.patch` into the root of your Uzebox repository source tree and run:
+
+`git apply uzebox-kernel.patch`
+
+To patch your Uzebox kernel for use with UzeTracker. See below for details of what this patch does.
+
+Copy the UzeTracker dir within the UzeTracker repo into your uzebox/demos dir then run:
+
 ```
 cd demos/UzeTracker/default
+make clean
 make
 ```
 
-`uzetracker.x` (a copy of the avr5 linker script) puts the 20KB mode 80 code tiles at
-0xA000-0xEFFF, ending exactly where Bootloader 5 starts, so no 512-byte alignment padding
-is lost; all other code and data must fit below 0xA000 (the linker reports any overflow).
-With avr-gcc 7.3 about 40,100 of those 40,960 bytes are used. avr-gcc 5.4 (the
-Debian/Ubuntu `gcc-avr` package on older releases) makes code roughly 350 bytes bigger, which
-still fits. Other size measures: LTO, `-mcall-prologues`, `--sort-section=alignment` and the
-kernel's `SONG_PLAYER=0`.
-
-Don't add `-mrelax`: the linker would also shorten `call` to `rcall` inside the kernel's
-cycle-counted video and audio code, even though that code is assembled without it.
+The Makefile packs `UzeTracker.uze` with the `packrom` in the Uzebox tree's `bin/` (built by
+the tree's top-level `make`) or, if that isn't there, the one on your `PATH`
+(`make PACKROM=/path/to/packrom` picks another).
 
 ## Kernel changes (`uzebox-kernel.patch`)
 
@@ -294,6 +316,7 @@ latent bug.
 
 ## Limitations
 
+* 255 patterns and 255 song positions at most (80 patterns with 128 KB of SPI RAM).
 * 4 channels: 3 wave and 1 noise. With PCM channel 5 and the UART, the inline mixer
   needs more HSYNC cycles than mode 80 leaves.
 * FAT16 only (cards up to 2GB, or up to 4GB if formatted FAT16).
@@ -308,18 +331,19 @@ Tested with cuzebox-ex in GUI mode. Headless mode shows only a black screen for 
 80 (stock UzeboxPC too). The emulator needs `spiram=2 sd=normal mouse=support
 keyboard=support` in the UZE header (`gameinfo.properties` sets these) and
 `SdAllowNewFiles=1` to save. Its SNES mouse is a `SuperMouse32` virtual device on port 1.
-Two emulator issues showed up (`cuzebox-ex-input-fixes.patch`):
+`SpiRamPagesMode=9` in its `config.cfg` gives it 8 MB of SPI RAM (3 = 128 KB).
 
-* The PS/2 table has no Right Ctrl, Right Alt, Win, Menu, keypad `/` and keypad Enter,
-  maps Home to the Left-arrow code, and doesn't pass Esc. Play song and play pattern
-  need the first two.
+Two patches for cuzebox-ex fix emulator issues that showed up. `cuzebox-ex-input-fixes.patch`:
+
+* The PS/2 table has no Esc, F1-F12, Caps Lock, Right Ctrl, Right Alt, Win, Menu, keypad
+  `/` and keypad Enter, and maps Home to the Left-arrow code. Without the patch, Esc,
+  F1-F10, play song and play pattern don't work in the emulator (Alt+D / Alt+S or the EXIT
+  buttons still leave Disk Op and the patch editor). While a game uses the keyboard,
+  cuzebox-ex passes Esc to it instead of quitting.
 * `SuperMouse32` inverts the motion bits twice (idle reads 0xFFFF), so movement comes out
   reversed and noisy for code that reads the mouse like the kernel and Catacombs do.
 
-A third issue is in its virtual FAT16 (`cuzebox-ex-vfat-fix.patch`): files over 32 KB
-saved to its SD folder lost the data at the start of their second and later clusters.
-UzeFS writes a new cluster's first sector before linking the cluster in the FAT; the
-emulator kept that sector aside, then wrote the stale copy back over the file at the next
-directory update. Real SD cards aren't affected.
-
-`SpiRamPagesMode=9` in its `config.cfg` gives the emulator 8 MB of SPI RAM (3 = 128 KB).
+`cuzebox-ex-vfat-fix.patch`: files over 32 KB saved to the emulator's SD folder lost data
+at the start of their second and later 32 KB clusters. UzeFS writes a new cluster's first
+sector before linking the cluster in the FAT, and the emulator wrote a stale copy of that
+sector back over the file at the next directory update. Real SD cards aren't affected.
