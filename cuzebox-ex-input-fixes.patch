@@ -1,8 +1,29 @@
 diff --git a/cu_kbd.c b/cu_kbd.c
-index 30c20cc..3bccd7f 100644
+index 30c20cc..1749428 100644
 --- a/cu_kbd.c
 +++ b/cu_kbd.c
-@@ -186,7 +186,14 @@ const auint cu_kbd_scan_codes[][2] = {
+@@ -111,6 +111,20 @@ void cu_kbd_set_state(cu_state_kbd_t const* state)
+ 
+ /* Scan codes */
+ const auint cu_kbd_scan_codes[][2] = {
++ {0x76,SDLK_ESCAPE},
++ {0x05,SDLK_F1},
++ {0x06,SDLK_F2},
++ {0x04,SDLK_F3},
++ {0x0c,SDLK_F4},
++ {0x03,SDLK_F5},
++ {0x0b,SDLK_F6},
++ {0x83,SDLK_F7},
++ {0x0a,SDLK_F8},
++ {0x01,SDLK_F9},
++ {0x09,SDLK_F10},
++ {0x78,SDLK_F11},
++ {0x07,SDLK_F12},
++ {0x58,SDLK_CAPSLOCK},
+  {0x0d,SDLK_TAB},
+  {0x0e,SDLK_BACKQUOTE},
+  {0x11,SDLK_LALT},
+@@ -186,7 +200,14 @@ const auint cu_kbd_scan_codes[][2] = {
  const auint cu_kbd_ext_codes[][2] = {
   {0x69,SDLK_END},
   {0x6b,SDLK_LEFT},
