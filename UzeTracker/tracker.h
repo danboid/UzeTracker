@@ -17,7 +17,7 @@
 #include <uzebox.h>
 #include <spiram.h>
 
-#define VERSION_STR "1.2.3"
+#define VERSION_STR "1.2.4"
 
 /*---------------------------------------------------------------------------
  * Song geometry
@@ -25,8 +25,10 @@
 #define NUM_CH        4      /* 3 wave + 1 noise (inline mixer, 4 channels) */
 #define NOISE_CH      3
 #define PAT_ROWS      64
-#define MAX_PATTERNS  64
-#define MAX_ORDERS    128
+/* patterns: 80 with 128 KB of SPI RAM, up to 255 with more (UzeTang: 8 MB), see mem_layout() */
+extern u8 max_pat;
+#define MAX_PATTERNS  max_pat
+#define MAX_ORDERS    255
 #define MAX_INST      64
 #define CELL_SIZE     4
 #define ROW_SIZE      (NUM_CH*CELL_SIZE)        /* 16 */
@@ -40,7 +42,7 @@
  * SPI RAM map (linear 17 bit addresses)
  *-------------------------------------------------------------------------*/
 #define A_HDR         0x00000UL   /* 256 bytes header           */
-#define A_ORDERS      0x00100UL   /* 128 orders                 */
+#define A_ORDERS      0x00100UL   /* 255 orders                 */
 #define A_INST        0x00200UL   /* 64 x 128 instruments       */
 #define INST_SIZE     128
 #define INST_TYPE     0           /* 0=wave 1=noise 2=pcm(not playable) */
@@ -55,11 +57,15 @@
 #define A_CLIP_CMD    0x02900UL   /* 64 x 2 */
 #define A_CLIP_BLOCK  0x02A00UL   /* up to 64 x 4 x 4 */
 #define A_CLIP_PAT    0x02E00UL   /* 1024 */
-#define A_LOOPINFO    0x03200UL   /* export: 128 x 16 */
 #define A_DIRLIST     0x03A00UL   /* disk op: 96 x 16 */
-#define A_PAT         0x04000UL   /* 64 patterns x 1K */
-#define A_SCRATCH     0x14000UL   /* 48K: export stream / parse area */
-#define SCRATCH_SIZE  0xC000UL
+#define A_PAT         0x04000UL   /* patterns 0-79 x 1K          */
+#define A_LOOPINFO    0x18000UL   /* export: 255 x 16            */
+#define A_SCRATCH     0x19000UL   /* 28K: export stream / parse area */
+#define SCRATCH_SIZE  0x7000UL
+#define A_PAT_HI      0x20000UL   /* patterns 80-254, if the SPI RAM is bigger than 128 KB */
+#define PAT_LO        80
+u32 pat_base(u8 p);
+void mem_layout(u8 banks);
 
 /* header offsets */
 #define H_MAGIC       0   /* "UZT1" */

@@ -31,8 +31,7 @@ void song_clear_instruments(void){
 }
 
 void song_clear_patterns(void){
-	sr_fill(A_PAT,0,(u16)(MAX_PATTERNS*(u32)PAT_SIZE/2));
-	sr_fill(A_PAT+(u16)(MAX_PATTERNS*(u32)PAT_SIZE/2),0,(u16)(MAX_PATTERNS*(u32)PAT_SIZE/2));
+	for(u8 p=0;p<MAX_PATTERNS;p++) sr_fill(pat_base(p),0,PAT_SIZE);
 }
 
 void song_store_header(void){
@@ -96,7 +95,7 @@ u8 pat_used_count(void){
 	for(u8 p=MAX_PATTERNS-1;p>=n && p<MAX_PATTERNS;p--){
 		u8 buf[32];
 		for(u16 o=0;o<PAT_SIZE;o+=32){
-			sr_read(A_PAT+((u32)p<<10)+o,buf,32);
+			sr_read(pat_base(p)+o,buf,32);
 			for(u8 k=0;k<32;k++) if(buf[k]) return p+1;
 		}
 		if(p==0) break;

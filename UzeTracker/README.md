@@ -14,7 +14,7 @@ StartSong(song_mysong);     // song .inc exported by UzeTracker
 
 | Needed | Why |
 |---|---|
-| **128K SPI RAM** | Song data: 64 patterns x 64 rows x 4 channels, 64 patches, clipboards, export buffer |
+| **128K SPI RAM** (or more) | Song data: 80 patterns (255 with more SPI RAM, e.g. UzeTang's 8 MB) x 64 rows x 4 channels, 255 positions, 64 patches, clipboards, export buffer |
 | **SD card, FAT16** | Songs, patch banks and exports (UzeFS) |
 | PS/2 keyboard + Uzebox keyboard interface, **controller port 2** | All editing, and the music keyboard |
 | SNES mouse **or joypad**, **controller port 1** (optional) | Pointer: click buttons, values, pattern cells, patch list and files |
@@ -29,6 +29,32 @@ The program does: 3,051 bytes of static RAM (2,000 of them are the 80x25 screen)
 which leaves about 1KB for the stack. The **song** does not. One 64-row pattern is
 1KB, so without SPI RAM there would be room for less than one pattern, so SPI RAM is
 required. Patches live in SPI RAM too. That needs a small kernel change, described below.
+
+### SPI RAM size
+
+One build works with any SPI RAM size. At start-up `SpiRamInitGetSize()` tells the tracker
+how much there is, and the title bar shows how many patterns that gives:
+
+| SPI RAM | Patterns | Positions |
+|---|---|---|
+| 128 KB (stock Uzebox) | 80 | 255 |
+| 8 MB (UzeTang FPGA Uzebox) | 255 | 255 |
+
+The first 128 KB is laid out the same either way, so files and code paths don't change:
+
+| Address | Size | |
+|---|---|---|
+| 0x00000 | 16 KB | song header, 255 positions, 64 patches, undo, clipboards, Disk Op file list |
+| 0x04000 | 80 KB | patterns 0-79 |
+| 0x18000 | 4 KB | export loop table (16 bytes per position) |
+| 0x19000 | 28 KB | scratch: building an export, parsing `.inc` files, loading a song header |
+| 0x20000 | 175 KB | patterns 80-254, when the SPI RAM is bigger than 128 KB |
+
+Pattern and position numbers are one byte each (in the tracker and in `.UZT` files), so
+255 is the most either can be, even with 8 MB. A song with more patterns than the machine
+holds won't load ("SONG NEEDS MORE SPI RAM"); the song in memory is kept. An exported song
+can be up to 28 KB, more than a game's flash usually has room for. Saving and loading take
+about 0.2 s per pattern: around 25 s to save a 117-pattern song.
 
 ## Screen
 
@@ -204,8 +230,9 @@ are kept.
 
 * **No file size limit.** The file is streamed from the card twice (pass 1 finds the
   channels in use, pass 2 writes notes), so nothing is buffered. What limits a file is
-  the song length: 64 patterns x 64 rows = 4096 rows = 1,024 quarter notes (256 bars of
-  4/4, about 8.5 minutes at 120 BPM). Anything later is cut, and the status line says so.
+  the song length: 80 patterns x 64 rows = 5120 rows = 1,280 quarter notes (320 bars of
+  4/4, about 10.5 minutes at 120 BPM), or 255 patterns (about 34 minutes) with 8 MB of SPI
+  RAM. Anything later is cut, and the status line says so.
 * 4 rows per quarter note (16th notes) at speed 6, so tracker tempo = MIDI BPM. Shorter
   notes and triplets are rounded to the nearest 16th.
 * Channels: if all notes are on MIDI channels 1-4 the file is treated as a Uzebox
@@ -288,3 +315,11 @@ Two emulator issues showed up (`cuzebox-ex-input-fixes.patch`):
   need the first two.
 * `SuperMouse32` inverts the motion bits twice (idle reads 0xFFFF), so movement comes out
   reversed and noisy for code that reads the mouse like the kernel and Catacombs do.
+
+A third issue is in its virtual FAT16 (`cuzebox-ex-vfat-fix.patch`): files over 32 KB
+saved to its SD folder lost the data at the start of their second and later clusters.
+UzeFS writes a new cluster's first sector before linking the cluster in the FAT; the
+emulator kept that sector aside, then wrote the stale copy back over the file at the next
+directory update. Real SD cards aren't affected.
+
+`SpiRamPagesMode=9` in its `config.cfg` gives the emulator 8 MB of SPI RAM (3 = 128 KB).

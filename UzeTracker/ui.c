@@ -143,7 +143,19 @@ u8   sr_rd(u32 a){ return SpiRamReadU8((u8)(a>>16),(u16)a); }
 void sr_wr(u32 a,u8 v){ SpiRamWriteU8((u8)(a>>16),(u16)a,v); }
 void sr_read(u32 a,void* d,u16 n){ SpiRamReadInto((u8)(a>>16),(u16)a,d,n); }
 void sr_write(u32 a,const void* s,u16 n){ SpiRamWriteFrom((u8)(a>>16),(u16)a,(void*)s,n); }
-u32 pat_addr(u8 p,u8 row,u8 ch){ return A_PAT+((u32)p<<10)+((u16)row<<4)+(ch<<2); }
+u8 max_pat;
+
+/* patterns 0-79 below 128K, the rest from A_PAT_HI */
+__attribute__((noinline)) u32 pat_base(u8 p){ return ((u32)p<<10)+(p<PAT_LO?A_PAT:A_PAT_HI-((u32)PAT_LO<<10)); }
+
+/* how many patterns the SPI RAM holds (banks of 64 KB): 80, or up to 255 */
+void mem_layout(u8 banks){
+	u32 n=PAT_LO;
+	if(banks>2) n+=(((u32)banks<<16)-A_PAT_HI)>>10;
+	max_pat=n>255?255:(u8)n;
+}
+
+u32 pat_addr(u8 p,u8 row,u8 ch){ return pat_base(p)+((u16)row<<4)+(ch<<2); }
 u32 inst_addr(u8 i){ return A_INST+((u16)i<<7); }
 u8  order_get(u8 pos){ return sr_rd(A_ORDERS+pos); }
 void order_set(u8 pos,u8 p){ sr_wr(A_ORDERS+pos,p); }

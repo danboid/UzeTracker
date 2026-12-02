@@ -34,7 +34,7 @@ static void sync_pat(void){
 }
 
 static void undo_save(void){
-	sr_copy(A_UNDO,A_PAT+((u32)cur_pat<<10),PAT_SIZE);
+	sr_copy(A_UNDO,pat_base(cur_pat),PAT_SIZE);
 	sr_wr(A_UNDO_PATNO,cur_pat);
 }
 
@@ -42,7 +42,7 @@ static void undo_save(void){
 static void undo_swap(void){
 	u8 p=sr_rd(A_UNDO_PATNO);
 	if(p>=MAX_PATTERNS) return;
-	sr_copy(A_PAT+((u32)p<<10),A_UNDO,PAT_SIZE);
+	sr_copy(pat_base(p),A_UNDO,PAT_SIZE);
 	ui_status_P(PSTR("UNDONE"));
 }
 
@@ -190,6 +190,7 @@ static const char btn_txt[] PROGMEM =
 void draw_frame(void){
 	ui_clear_rows(0,SCR_H);
 	ui_puts_P(1,0,PSTR("UZETRACKER " VERSION_STR ""),0);
+	ui_dec(19,0,max_pat,3,0); ui_puts_P(23,0,PSTR("PATTERNS"),0);
 	const char* l=lbl_panel;
 	for(u8 i=0;i<5;i++){
 		ui_puts_P(1,1+i,l,0);
@@ -476,7 +477,7 @@ static void transpose_cells(u8 ch,u8 r0,u8 r1,s8 d,bool onlyInst){
 
 static void track_op(u8 op,u8 which){
 	/* op: 0 cut 1 copy 2 paste; which: 0 channel 1 pattern 2 commands */
-	u32 pa=A_PAT+((u32)cur_pat<<10);
+	u32 pa=pat_base(cur_pat);
 	if(which==1){
 		if(op==2) sr_copy(pa,A_CLIP_PAT,PAT_SIZE);
 		else{

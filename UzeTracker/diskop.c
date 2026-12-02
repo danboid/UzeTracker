@@ -185,7 +185,7 @@ bool save_song_file(const char* name){
 	r=uzefs_open(&fh,name,UZEFS_O_WRITE|UZEFS_O_CREATE|UZEFS_O_TRUNC);
 	if(!r){
 		r=sr_file(fh,A_HDR,SONG_HDR_BYTES,true);
-		if(!r && np) r=sr_file(fh,A_PAT,(u16)np*PAT_SIZE,true);
+		for(u8 p=0;!r && p<np;p++) r=sr_file(fh,pat_base(p),PAT_SIZE,true);
 		uzefs_res r2=uzefs_close(fh);
 		if(!r) r=r2;
 	}
@@ -208,10 +208,15 @@ static bool load_song_file(const char* name){
 		ui_status_P(PSTR("NOT A UZETRACKER SONG"));
 		return false;
 	}
+	u8 np=sr_rd(A_SCRATCH+H_NUMPAT);
+	if(np>MAX_PATTERNS){
+		uzefs_close(fh);
+		ui_status_P(PSTR("SONG NEEDS MORE SPI RAM"));
+		return false;
+	}
 	sr_copy(A_HDR,A_SCRATCH,SONG_HDR_BYTES);
-	u8 np=sr_rd(A_HDR+H_NUMPAT);
 	song_clear_patterns();
-	if(!r && np) r=sr_file(fh,A_PAT,(u16)(np>MAX_PATTERNS?MAX_PATTERNS:np)*PAT_SIZE,false);
+	for(u8 p=0;!r && p<np;p++) r=sr_file(fh,pat_base(p),PAT_SIZE,false);
 	uzefs_close(fh);
 	song_load_header();
 	cur_pos=0; cur_row=0; cur_pat=order_get(0);
@@ -598,7 +603,7 @@ static bool load_midi_file(const char* name){
 	for(u8 i=0;i<song_len;i++) order_set(i,i);
 	base_of(name,song_name);
 	cur_pos=cur_row=cur_pat=0;
-	ui_status_P(trunc?PSTR("CUT AT 64 PATTERNS"):PSTR("MIDI IMPORTED"));
+	ui_status_P(trunc?PSTR("CUT: OUT OF PATTERNS"):PSTR("MIDI IMPORTED"));
 	return true;
 }
 

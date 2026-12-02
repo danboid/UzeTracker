@@ -34,8 +34,11 @@ We want to convert track 1:
   pattern sounds the same wherever it is used in the order list. --uzt-volume N (1-127,
   default 70) sets that volume: at the 100 the MIDI and stream outputs use, four loud SID
   voices clip the Uzebox mixer.
-- Limits: 64 patterns and 128 positions. If a tune needs more, sid2uze tries 32- and 16-row
-  patterns, then longer rows with EDx delays for the notes in between (timing stays
+- Limits: 255 positions, and 80 patterns for a Uzebox with 128 KB of SPI RAM (UzeTracker
+  1.2.4+). --uzt-ram 8m allows 255 patterns, for 8 MB of SPI RAM like the UzeTang FPGA
+  Uzebox; such a song won't load on a 128 KB machine. Last Ninja 2 song 1 needs that: at
+  its natural one frame per row, its 300 s are 117 patterns. If a tune needs more than the
+  limit, sid2uze tries 32- and 16-row patterns, then longer rows with EDx delays for the notes in between (timing stays
   exact; a few notes that would share a row with another on the same channel are dropped,
   at most 1%). If nothing fits, the .uzt is skipped with a warning saying how many seconds
   would fit; the other files are still written. Shorten it with --seconds or --loop.

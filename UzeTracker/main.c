@@ -27,8 +27,10 @@ int main(void){
 	ui_init();
 	InitMusicPlayer(NULL);            /* kernel default master volume, as in games */
 	disk_mount();                     /* also initialises the SPI RAM */
-	if(SpiRamInitGetSize()<2)
+	u8 banks=SpiRamInitGetSize();
+	if(banks<2)
 		fatal_P(PSTR("NO 128K SPI RAM"));
+	mem_layout(banks);
 	midi_init();
 	player_init();
 	song_new();

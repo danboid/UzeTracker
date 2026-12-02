@@ -416,7 +416,8 @@ PC_CODES = {n: i for i, n in enumerate((
     'PC_ENV_SPEED', 'PC_NOISE_PARAMS', 'PC_WAVE', 'PC_NOTE_UP', 'PC_NOTE_DOWN', 'PC_NOTE_CUT',
     'PC_NOTE_HOLD', 'PC_ENV_VOL', 'PC_PITCH', 'PC_TREMOLO_LEVEL', 'PC_TREMOLO_RATE', 'PC_SLIDE',
     'PC_SLIDE_SPEED', 'PC_LOOP_START', 'PC_LOOP_END'))}
-UZT_ROWS, UZT_MAXPAT, UZT_MAXORD, UZT_MAXINST = 64, 64, 128, 64
+UZT_ROWS, UZT_MAXPAT, UZT_MAXORD, UZT_MAXINST = 64, 80, 255, 64
+UZT_RAM_PATTERNS = {'128k': 80, '8m': 255}   # UzeTracker 1.2.4+: patterns per SPI RAM size
 UZT_MAXCMDS, UZT_PLAYCMDS = 31, 20     # commands a patch slot stores / the tracker plays
 UZT_OFF = 0x80
 UZT_VOLUME = 70      # note volume 1-127 (written as Cxx = volume/2): four loud SID voices
@@ -601,9 +602,12 @@ def write_uzt(path, title, sev, order, loop, end):
         if g == grids[0][0]: need = (len(pats), len(orders))
     if not fits:
         gmax = max(g for g, o in grids)
-        raise SystemExit('UZT: the song needs %d patterns and %d positions (UzeTracker has 64 and 128). '
-                         'Without repeats, 64 patterns hold about %.0f s of this song; pick a shorter part '
-                         'with --loop START,LENGTH or --seconds' % (need + (64 * 64 * gmax / PAL_HZ,)))
+        more = ' (--uzt-ram 8m allows 255, for 8 MB of SPI RAM like UzeTang)' if UZT_MAXPAT < 255 else ''
+        raise SystemExit('UZT: the song needs %d patterns and %d positions (UzeTracker has %d%s and %d). '
+                         'Without repeats, %d patterns hold about %.0f s of this song; pick a shorter part '
+                         'with --loop START,LENGTH or --seconds'
+                         % (need + (UZT_MAXPAT, more, UZT_MAXORD, UZT_MAXPAT,
+                                    min(UZT_MAXPAT, UZT_MAXORD) * 64 * gmax / PAL_HZ)))
     g, origin, L = fits
     rows, ls_row, end_row, dropped, delayed, lifted, flams = placed
     if g != grids[0][0]:
@@ -625,6 +629,9 @@ def write_uzt(path, title, sev, order, loop, end):
     open(path, 'wb').write(bytes(hdr) + bytes(ordb) + bytes(inst) + b''.join(pats))
     rep.append('UZT: speed %d (%d C64 frames a row), tempo %d, %d rows, %d positions, %d patterns (%d-row), restart at %d, note volume %d'
                % (g, g, UZT_TEMPO, end_row, len(orders), len(pats), L, restart, UZT_VOLUME))
+    if len(pats) > UZT_RAM_PATTERNS['128k']:
+        rep.append('UZT: %d patterns: needs more than 128 KB of SPI RAM (UzeTang); a 128 KB Uzebox loads up to 80'
+                   % len(pats))
     if delayed: rep.append('UZT: %d notes off the row grid use an EDx note delay' % delayed)
     if dropped: rep.append('UZT: %d notes dropped (two notes of one channel in one row)' % dropped)
     if flams: rep.append('UZT: %d drum flams (hits %d frames apart or less) played as their later hit' % (flams, UZT_FLAM))
@@ -955,6 +962,8 @@ def main():
     ap.add_argument('--loop', help='force the loop: START,LENGTH in seconds')
     ap.add_argument('--uzt', action='store_true', help='also write NAME.uzt, a song for UzeTracker')
     ap.add_argument('--uzt-volume', type=int, default=70, help='note volume in the .uzt, 1-127 (default 70)')
+    ap.add_argument('--uzt-ram', choices=sorted(UZT_RAM_PATTERNS), default='128k',
+                    help='SPI RAM of the Uzebox the .uzt is for: 128k (80 patterns, default) or 8m (255, UzeTang)')
     ap.add_argument('--cache', help='save/reuse the captured register log (pickle), to skip the slow emulation on reruns')
     a = ap.parse_args()
     frames = int(a.seconds * PAL_HZ)
@@ -972,9 +981,10 @@ def main():
     a.song = songs[0]
     tune = get_tune(a)
     if a.command == 'convert':
-        global GAP_FRAMES, MAX_TAIL, WRITE_UZT, UZT_VOLUME
+        global GAP_FRAMES, MAX_TAIL, WRITE_UZT, UZT_VOLUME, UZT_MAXPAT
         WRITE_UZT = a.uzt
         UZT_VOLUME = max(1, min(127, a.uzt_volume))
+        UZT_MAXPAT = UZT_RAM_PATTERNS[a.uzt_ram]
         GAP_FRAMES = a.gap
         MAX_TAIL = a.max_tail
         fl = None
