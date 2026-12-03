@@ -90,6 +90,10 @@ or CIA for players driven by a timer: those may convert at the wrong speed.
   a few notes that would share a row with another on the same channel are dropped, at
   most 1%). If nothing fits, the .uzt is skipped with a warning saying how many seconds
   would fit; the other files are still written. Shorten it with --seconds or --loop.
+- --uzt-mute CHANNELS leaves tracker channels empty in the .uzt, e.g. --uzt-mute 4 for no
+  drums (channel 4, noise), or --uzt-mute 1,4. Channels 1-3 are SID voices 1-3. Patches
+  only a muted channel used get no slot, so the others move down; the MIDI, patch and
+  stream files are not affected.
 - Drum flams, two drum hits up to 2 frames apart (often two SID voices), become one hit,
   the later one: one noise channel can't play both, and that is what the MIDI and stream
   outputs sound like too.
@@ -138,6 +142,7 @@ UzeSynth or with uzerender.
 | `--gap N` | Write a note-off only before a rest of at least N frames (default 4) |
 | `--uzt` | Also write `NAME.uzt` for UzeTracker |
 | `--uzt-volume N` | Note volume in the .uzt, 1-127 (default 70) |
+| `--uzt-mute CHANNELS` | Leave tracker channels (1-4, e.g. `4` or `1,4`) empty in the .uzt |
 | `--uzt-ram 128k` / `8m` | SPI RAM of the Uzebox the .uzt is for: 80 or 255 patterns (default 128k) |
 | `--ram FILE --init A[,B] --play C` | Use a C64 RAM dump instead of a .sid (hex addresses) |
 

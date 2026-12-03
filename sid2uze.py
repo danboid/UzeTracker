@@ -500,28 +500,37 @@ def write_uzt(path, title, sev, order, loop, end):
     use = Counter()
     cur = {}
     evs = []                                          # (t, ch, note|UZT_OFF, patch)
+    muted = 0
     for e in sorted(sev, key=lambda e: (e[0], 0 if e[1] == 'pc' else 1)):
         if e[0] >= end: continue
         if e[1] == 'pc': cur[e[2]] = e[3]; continue
         t, _, ch, note, vol = e
+        if ch in UZT_MUTE:                            # --uzt-mute: leave the channel empty
+            muted += vol > 0; continue
         if vol: use[cur[ch]] += 1; evs.append((t, ch, note, cur[ch]))
         else: evs.append((t, ch, UZT_OFF, cur.get(ch, 0)))
-    remap = {i: i for i in range(len(order))}
-    if len(order) > UZT_MAXINST:
-        keep = sorted(range(len(order)), key=lambda i: -use[i])[:UZT_MAXINST]
+    # with muted channels, patches only they used get no slot
+    cand = [i for i in range(len(order)) if use[i] or not UZT_MUTE]
+    if UZT_MUTE:
+        rep.append('UZT: channel%s %s muted: %d notes and %d patches left out'
+                   % ('s' if len(UZT_MUTE) > 1 else '', ','.join(str(c + 1) for c in sorted(UZT_MUTE)),
+                      muted, len(order) - len(cand)))
+    remap = {old: new for new, old in enumerate(cand)}
+    if len(cand) > UZT_MAXINST:
+        keep = sorted(cand, key=lambda i: -use[i])[:UZT_MAXINST]
         def dist(a, b):
             ka, kb = order[a], order[b]
             if ka[0] != kb[0]: return 1e9
             d = abs((ka[2] >> 4) - (kb[2] >> 4)) + abs((ka[2] & 15) - (kb[2] & 15)) + abs((ka[3] >> 4) - (kb[3] >> 4))
             return d + (0 if ka[1] == kb[1] else 20) + (0 if (ka[0] == 'noise' or ka[4] == kb[4]) else 10)
         slot = {old: new for new, old in enumerate(keep)}
-        for i in range(len(order)):
+        for i in cand:
             remap[i] = slot[i] if i in slot else slot[min(keep, key=lambda j: dist(i, j))]
         rep.append('UZT: %d instruments, 64 patch slots: the %d least used play on the closest kept patch'
-                   % (len(order), len(order) - UZT_MAXINST))
+                   % (len(cand), len(cand) - UZT_MAXINST))
         slots = [order[i] for i in keep]
     else:
-        slots = list(order)
+        slots = [order[i] for i in cand]
     inst = bytearray()
     long_patches = []
     for i, k in enumerate(slots):
@@ -734,6 +743,7 @@ def coarse_adsr(ad, sr):
 GAP_FRAMES = 4
 MAX_TAIL = 2.0
 WRITE_UZT = False
+UZT_MUTE = set()     # tracker channels (0-3) left empty in the .uzt (--uzt-mute)
 
 def convert(tune, frames, out, cache=None, forced_loop=None):
     import os, pickle
@@ -963,6 +973,8 @@ def main():
     ap.add_argument('--loop', help='force the loop: START,LENGTH in seconds')
     ap.add_argument('--uzt', action='store_true', help='also write NAME.uzt, a song for UzeTracker')
     ap.add_argument('--uzt-volume', type=int, default=70, help='note volume in the .uzt, 1-127 (default 70)')
+    ap.add_argument('--uzt-mute', metavar='CHANNELS',
+                    help='leave tracker channels empty in the .uzt: 1-3 = SID voices, 4 = drums (noise); e.g. 4 or 1,4')
     ap.add_argument('--uzt-ram', choices=sorted(UZT_RAM_PATTERNS), default='128k',
                     help='SPI RAM of the Uzebox the .uzt is for: 128k (80 patterns, default) or 8m (255, UzeTang)')
     ap.add_argument('--cache', help='save/reuse the captured register log (pickle), to skip the slow emulation on reruns')
@@ -986,6 +998,12 @@ def main():
         WRITE_UZT = a.uzt
         UZT_VOLUME = max(1, min(127, a.uzt_volume))
         UZT_MAXPAT = UZT_RAM_PATTERNS[a.uzt_ram]
+        if a.uzt_mute:
+            try: chans = {int(x) for x in a.uzt_mute.split(',') if x.strip()}
+            except ValueError: chans = {0}
+            if not chans or not chans <= {1, 2, 3, 4}:
+                raise SystemExit('--uzt-mute takes channel numbers 1-4, e.g. 4 or 1,4')
+            UZT_MUTE.update(c - 1 for c in chans)
         GAP_FRAMES = a.gap
         MAX_TAIL = a.max_tail
         fl = None
