@@ -48,7 +48,8 @@ gives, e.g. `UZETRACKER 1.2.5  080 PATTERNS`:
 | SPI RAM | Patterns | Song positions |
 |---|---|---|
 | 128 KB (stock Uzebox) | 80 | 255 |
-| 8 MB (UzeTang FPGA Uzebox) | 255 | 255 |
+| 512 KB | 255 | 255 |
+| 8 MB (UzeTang) | 255 | 255 |
 
 Pattern and position numbers are one byte each (in the tracker and in `.UZT` files), so 255
 is the most either can be, even with 8 MB. The first 128 KB is laid out the same either way:
