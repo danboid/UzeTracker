@@ -123,6 +123,9 @@ static void base_of(const char* fname,char* out){
 /*---------------------------------------------------------------------------
  * Directory
  *-------------------------------------------------------------------------*/
+__attribute__((noinline)) static u32 dir_addr(u8 i){ return A_DIRLIST+((u16)i<<4); }
+static void dir_name(u8 i,char* out){ sr_read(dir_addr(i),out,13); out[12]=0; }
+
 static void dir_scan(void){
 	uzefs_dir d; uzefs_info fi;
 	dir_n=0; dir_sel=0;
@@ -134,12 +137,13 @@ static void dir_scan(void){
 		char* dot=strchr(fi.name,'.');
 		if(!dot) continue;
 		if(strcmp_P(dot+1,exts+filt*4)) continue;
-		sr_write(A_DIRLIST+(u16)dir_n*16,fi.name,13);
+		/* insert in name order */
+		u8 pos=dir_n; char nm[13];
+		while(pos && (dir_name(pos-1,nm),strcmp(nm,fi.name)>0)) sr_write(dir_addr(pos--),nm,13);
+		sr_write(dir_addr(pos),fi.name,13);
 		dir_n++;
 	}
 }
-
-static void dir_name(u8 i,char* out){ sr_read(A_DIRLIST+(u16)i*16,out,13); out[12]=0; }
 
 void diskop_enter(void){
 	player_stop();
@@ -148,13 +152,19 @@ void diskop_enter(void){
 	if(!sd_ok) ui_status_P(PSTR("NO SD CARD - PRESS R"));
 }
 
-/* LOAD SAVE-SONG SAVE-PATCHES EXPORT NEW RESCAN, [SONGS][PATCHES][MIDI], EXIT */
-static const u8 dk_btn[10][2] PROGMEM = {{24,4},{29,9},{39,12},{52,6},{59,3},{63,6},{1,7},{8,9},{17,6},{76,4}};
+/* LOAD SAVE-SONG SAVE-PATCHES EXPORT NEW RESCAN, [SONGS][PATCHES][MIDI], EXIT, < > (page) */
+static const u8 dk_btn[12][2] PROGMEM = {{24,4},{29,9},{39,12},{52,6},{59,3},{63,6},{1,7},{8,9},{17,6},{76,4},{70,1},{72,1}};
+
+/* move the selection back or on by d names (a column or a page), staying in the list */
+static void dir_page(bool back,u8 d){
+	if(back) dir_sel = dir_sel>d?dir_sel-d:0;
+	else{ u8 n=dir_sel+d; dir_sel = n<dir_n?n:(dir_n?dir_n-1:0); }
+}
 
 void diskop_draw(void){
 	ui_clear_rows(7,PAT_VIS+1);
-	ui_puts_P(1,7,PSTR("[SONGS][PATCHES][MIDI] LOAD SAVE SONG SAVE PATCHES EXPORT NEW RESCAN       EXIT"),0);
-	for(u8 i=0;i<10;i++) if(i!=6+filt) ui_invert(pgm_read_byte(&dk_btn[i][0]),7,pgm_read_byte(&dk_btn[i][1]));
+	ui_puts_P(1,7,PSTR("[SONGS][PATCHES][MIDI] LOAD SAVE SONG SAVE PATCHES EXPORT NEW RESCAN < >   EXIT"),0);
+	for(u8 i=0;i<12;i++) if(i!=6+filt) ui_invert(pgm_read_byte(&dk_btn[i][0]),7,pgm_read_byte(&dk_btn[i][1]));
 	u8 first=(dir_sel/DIR_VIS)*DIR_VIS;
 	char nm[13];
 	if(dir_n==0){
@@ -166,7 +176,6 @@ void diskop_draw(void){
 		dir_name(i,nm);
 		ui_putsn(x,y,nm,12,i==dir_sel?INV:0);
 	}
-	ui_puts_P(1,PAT_Y0+PAT_VIS-1,PSTR("TAB:type ENTER:load S P X N R"),0);
 }
 
 /*---------------------------------------------------------------------------
@@ -698,8 +707,10 @@ void diskop_key(const kev_t* ev){
 	switch(key){
 		case K_UP:    if(dir_sel) dir_sel--; break;
 		case K_DOWN:  if(dir_sel+1<dir_n) dir_sel++; break;
-		case K_LEFT:  dir_sel = dir_sel>=PAT_VIS?dir_sel-PAT_VIS:0; break;
-		case K_RIGHT: dir_sel = dir_sel+PAT_VIS<dir_n?dir_sel+PAT_VIS:(dir_n?dir_n-1:0); break;
+		case K_LEFT:  dir_page(true,PAT_VIS); break;
+		case K_RIGHT: dir_page(false,PAT_VIS); break;
+		case K_PGUP:  dir_page(true,DIR_VIS); break;
+		case K_PGDN:  dir_page(false,DIR_VIS); break;
 		case K_HOME:  dir_sel=0; break;
 		case K_END:   dir_sel=dir_n?dir_n-1:0; break;
 		case K_TAB:   filt=(filt+1)%3; dir_scan(); break;
@@ -717,10 +728,11 @@ void diskop_key(const kev_t* ev){
 void diskop_mouse(u8 x,u8 y,u8 btn){
 	(void)btn;
 	if(y==7){
-		for(u8 i=0;i<10;i++){
+		for(u8 i=0;i<12;i++){
 			u8 bx=pgm_read_byte(&dk_btn[i][0]);
 			if(x>=bx && x<bx+pgm_read_byte(&dk_btn[i][1])){
 				if(i==9){ set_screen(SCREEN_PATTERN); return; }
+				if(i>=10){ dir_page(i==10,DIR_VIS); break; }
 				if(i>=6){ filt=i-6; dir_scan(); } else do_action(i);
 			}
 		}

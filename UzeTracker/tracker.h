@@ -17,7 +17,7 @@
 #include <uzebox.h>
 #include <spiram.h>
 
-#define VERSION_STR "1.2.5"
+#define VERSION_STR "1.2.6"
 
 /*---------------------------------------------------------------------------
  * Song geometry

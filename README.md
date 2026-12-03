@@ -43,7 +43,7 @@ required. Patches live in SPI RAM too. That needs a small kernel change, describ
 
 One build works with any amount of SPI RAM. At start-up the tracker asks the kernel
 (`SpiRamInitGetSize()`) how much there is, and the title bar shows how many patterns that
-gives, e.g. `UZETRACKER 1.2.5  080 PATTERNS`:
+gives, e.g. `UZETRACKER 1.2.6  080 PATTERNS`:
 
 | SPI RAM | Patterns | Song positions |
 |---|---|---|
@@ -68,7 +68,7 @@ and the song in memory is kept. Saving and loading take about 0.2 s per pattern.
 ## Screen
 
 ```
- UZETRACKER 1.2.5  080 PATTERNS
+ UZETRACKER 1.2.6  080 PATTERNS
  POS / PATT / LEN / SPEED / TEMPO  -+     PLAY  STOP  EDIT        | PATCH nn -+   TYPE
                                           PATTERN RECORD DISK OP  | name
                                           PATCH ED POS +/- UNDO   | CMDS  SONG
@@ -216,13 +216,16 @@ tracker runs 4 channels (see Limitations).
 ## Disk Op (Alt+D)
 
 Shows the card's `.UZT` songs, `.INC` patch banks or `.MID` MIDI files, up to 96 files
-in the card's root folder. The header line has a button for each list and action below,
-and **EXIT**.
+in the card's root folder, in name order: 45 to a page, in three columns of 15. The header
+line has a button for each list and action below, **<** and **>** for the previous and next
+page, and **EXIT**.
 
 | Key | |
 |---|---|
 | Tab | Next list: SONGS, PATCHES, MIDI |
-| Up / Down, Left / Right, Home / End | Move through the list (Left/Right = a page) |
+| Up / Down, Home / End | Move through the list |
+| Left / Right | Previous / next column |
+| PgUp / PgDn | Previous / next page |
 | Enter / L | Load the song or patch bank, or import the MIDI file |
 | S | Save song as `NAME.UZT` |
 | P | Save patches as `NAME.INC` |
