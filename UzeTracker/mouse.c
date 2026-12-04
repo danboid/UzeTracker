@@ -73,6 +73,8 @@ __attribute__((noinline)) u8 mouse_update(void){
 	port1_read();
 	joy=m_joy; ext=m_ext;
 	if(!joy) rep=0;     /* buttons released: the next press acts at once */
+	/* the kernel's soft reset combo; its own joypad read (CONTROLLERS_VSYNC_READ) is off */
+	if(joy==(BTN_START|BTN_SELECT|BTN_Y|BTN_B)) SoftReset();
 
 	if(joy&MOUSE_SIG){
 		/* SNES mouse */
