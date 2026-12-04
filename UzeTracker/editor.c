@@ -782,6 +782,13 @@ static void hotspot(u8 id,bool first,u8 btn){
 	}
 }
 
+/* joypad SELECT: play / stop the song (like PLAY); L / R: pattern number -/+ (like PATT -+) */
+void editor_joy(u8 b){
+	if(b&MB_SELECT) hotspot(HS_PLAY,false,MB_LEFT);
+	if(b&(MB_L|MB_R)) change_value(HS_PAT,(b&MB_R)?1:-1);
+	redraw|=RD_PANEL|RD_SCREEN;
+}
+
 void editor_mouse(u8 pressed){
 	u8 x=mouse_x, y=mouse_y;
 	redraw|=RD_PANEL|RD_PATTERN;

@@ -43,7 +43,7 @@ required. Patches live in SPI RAM too. That needs a small kernel change, describ
 
 One build works with any amount of SPI RAM. At start-up the tracker asks the kernel
 (`SpiRamInitGetSize()`) how much there is, and the title bar shows how many patterns that
-gives, e.g. `UZETRACKER 1.2.6  080 PATTERNS`:
+gives, e.g. `UZETRACKER 1.2.7  080 PATTERNS`:
 
 | SPI RAM | Patterns | Song positions |
 |---|---|---|
@@ -68,7 +68,7 @@ and the song in memory is kept. Saving and loading take about 0.2 s per pattern.
 ## Screen
 
 ```
- UZETRACKER 1.2.6  080 PATTERNS
+ UZETRACKER 1.2.7  080 PATTERNS
  POS / PATT / LEN / SPEED / TEMPO  -+     PLAY  STOP  EDIT        | PATCH nn -+   TYPE
                                           PATTERN RECORD DISK OP  | name
                                           PATCH ED POS +/- UNDO   | CMDS  SONG
@@ -152,8 +152,9 @@ sample right after the clock falls, about 6.6us per bit, once per frame in the m
 
 With a joypad instead, the D-pad moves the pointer one character (hold to repeat, hold Y
 for 4 at a time), **A** = left click, **B** = right click and **START** = Esc: it leaves
-Disk Op and the patch editor and cancels questions and name prompts. The PS/2 keyboard
-stays on port 2.
+Disk Op and the patch editor and cancels questions and name prompts. **SELECT** starts and
+stops the song (like PLAY), and **L** / **R** change the pattern number at the current song
+position (like PATT `-+`; hold to repeat). The PS/2 keyboard stays on port 2.
 
 ## Effects
 

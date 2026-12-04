@@ -63,13 +63,16 @@ static void port1_read(void){
 }
 
 static u8 rep;   /* joypad auto-repeat counter */
+u8 joy_pressed;  /* SELECT / L / R this frame (MB_SELECT, MB_L, MB_R) */
 
-u8 mouse_update(void){
+__attribute__((noinline)) u8 mouse_update(void){
 	u16 joy,ext;
-	u8 pressed=0, b=0;
+	u8 pressed=0, b=0, lr=0;
+	joy_pressed=0;
 
 	port1_read();
 	joy=m_joy; ext=m_ext;
+	if(!joy) rep=0;     /* buttons released: the next press acts at once */
 
 	if(joy&MOUSE_SIG){
 		/* SNES mouse */
@@ -80,9 +83,12 @@ u8 mouse_update(void){
 		if(joy&MOUSE_RIGHT) b|=MB_RIGHT;
 	}else if(joy){
 		/* joypad: D-pad moves the pointer one character (auto-repeat, Y = 4),
-		   A = left click, B = right click, START = ESC */
-		if(joy&(BTN_UP|BTN_DOWN|BTN_LEFT|BTN_RIGHT)){
+		   A = left click, B = right click, START = ESC, SELECT = play / stop song,
+		   L / R = pattern number -/+ (auto-repeat) */
+		if(joy&(BTN_UP|BTN_DOWN|BTN_LEFT|BTN_RIGHT|BTN_SL|BTN_SR)){
 			if(rep==0 || (rep>=15 && !(rep&3))){
+				if(joy&BTN_SL) lr|=MB_L;
+				if(joy&BTN_SR) lr|=MB_R;
 				u8 st=(joy&BTN_Y)?32:8;
 				if(joy&BTN_LEFT) px = px>st ? px-st : 0;
 				if(joy&BTN_RIGHT) px+=st;
@@ -94,6 +100,7 @@ u8 mouse_update(void){
 		if(joy&BTN_A) b|=MB_LEFT;
 		if(joy&BTN_B) b|=MB_RIGHT;
 		if(joy&BTN_START) b|=MB_START;
+		if(joy&BTN_SELECT) b|=MB_SELECT;
 	}else if(!mouse_present){
 		return 0;
 	}
@@ -105,6 +112,7 @@ u8 mouse_update(void){
 	pressed=b&~mouse_buttons;
 	mouse_buttons=b;
 	if(pressed&MB_START) kbd_push_key(K_ESC);
+	joy_pressed=lr|(pressed&MB_SELECT);
 	pressed&=MB_LEFT|MB_RIGHT;
 
 	cursor.x=mouse_x;

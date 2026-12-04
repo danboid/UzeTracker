@@ -50,6 +50,7 @@ int main(void){
 		for(u8 n=0;n<4 && kbd_get(&ev);n++) editor_key(&ev);
 		u8 pressed=mouse_update();
 		if(pressed) editor_mouse(pressed);
+		if(joy_pressed) editor_joy(joy_pressed);
 		editor_follow();
 		if(play_mode!=pmode){ pmode=play_mode; editor_after_stop(); redraw|=RD_PANEL; }
 		editor_draw();

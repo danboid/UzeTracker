@@ -17,7 +17,7 @@
 #include <uzebox.h>
 #include <spiram.h>
 
-#define VERSION_STR "1.2.6"
+#define VERSION_STR "1.2.7"
 
 /*---------------------------------------------------------------------------
  * Song geometry
@@ -338,6 +338,11 @@ extern bool mouse_present;
 #define MB_LEFT  1
 #define MB_RIGHT 2
 #define MB_START 4      /* joypad START: sent as ESC */
+#define MB_SELECT 8     /* joypad SELECT: play / stop song   (joy_pressed) */
+#define MB_L     16     /* joypad L / R: pattern number -/+ (joy_pressed, auto-repeat) */
+#define MB_R     32
+extern u8 joy_pressed;
+void editor_joy(u8 b);
 u8 mouse_update(void);
 void mouse_init(void);             /* returns newly pressed buttons */
 extern u8 mouse_buttons;

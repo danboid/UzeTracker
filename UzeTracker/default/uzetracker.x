@@ -18,8 +18,12 @@ MEMORY
 {
   /* UzeTracker: the 20KB mode 80 code tiles (512-byte aligned) sit at a fixed
      place just below Bootloader 5 (0xF000), so no alignment padding is lost
-     and everything else has exactly 0xA000 bytes. */
-  text   (rx)   : ORIGIN = 0, LENGTH = 0xA000
+     and everything else has exactly 0xA000 bytes. The kernel's 2.5KB sound wave
+     table (256-byte aligned) sits at a fixed place just below them for the same
+     reason: in the middle of the code its alignment padding (up to 255 bytes)
+     changed with every code change. */
+  text   (rx)   : ORIGIN = 0, LENGTH = 0x9600
+  waves  (rx)   : ORIGIN = 0x9600, LENGTH = 0xA00
   tiles  (rx)   : ORIGIN = 0xA000, LENGTH = 0x5000
   data   (rw!x) : ORIGIN = __DATA_REGION_ORIGIN__, LENGTH = __DATA_REGION_LENGTH__
   eeprom (rw!x) : ORIGIN = 0x810000, LENGTH = __EEPROM_REGION_LENGTH__
@@ -87,6 +91,10 @@ SECTIONS
   .rela.bss      : { *(.rela.bss)		}
   .rel.plt       : { *(.rel.plt)		}
   .rela.plt      : { *(.rela.plt)		}
+  .m80waves :
+  {
+    KEEP(*(.text.waves))
+  } > waves
   .m80tiles :
   {
     KEEP(*(.text.Aligned512))
