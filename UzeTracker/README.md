@@ -19,6 +19,9 @@ more information and example commands.
 
 <img src="UzeTracker.png" alt="UzeTracker v1.2" />
 
+If you would prefer to compose for the Uzebox using your favourite sequencer or DAW,
+check out the [UzeSynth plugins](https://github.com/danboid/UzeSynth-DPF).
+
 ## Hardware
 
 | Needed | Why |
@@ -27,7 +30,7 @@ more information and example commands.
 | **SD card, FAT16** | Songs, patch banks and exports (UzeFS) |
 | PS/2 keyboard + Uzebox keyboard interface, **controller port 2** | All editing, and the music keyboard |
 | SNES mouse **or joypad**, **controller port 1** (optional) | Pointer: click buttons, values, pattern cells, patch list and files |
-| MIDI IN on the UART (optional) | Play patches and record from a MIDI keyboard (31250 baud, omni) |
+| [MIDI IN via the UART](https://uzebox.org/wiki/UART#UART_MIDI) (optional) | Play patches and record from a MIDI keyboard |
 
 Video is mode 80 (80x25 text) using UzeboxPC's mode 80 variant, whose inverse glyphs
 show the cursor, buttons and selections.
