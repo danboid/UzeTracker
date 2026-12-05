@@ -2,11 +2,13 @@
 """
 sid2uze - convert C64 SID music to a MIDI file and a Uzebox patch file.
 
-Input is either a PSID file (.sid) or a raw 64 KB C64 RAM dump with the player's
-init and play addresses (for game music that isn't packaged as a .sid).
+Input is either a .sid file (PSID or RSID) or a raw 64 KB C64 RAM dump with the
+player's init and play addresses (for game music that isn't packaged as a .sid).
 
-The player is run frame by frame on a 6502 emulator (py65) and every SID register
-write is recorded in order. From that register log sid2uze derives notes, instruments
+The player is run on a 6502 emulator (py65) and every SID register write is recorded
+in order. PSID tunes are called once a frame (or at their CIA timer rate); RSID tunes,
+and PSIDs that install their own interrupt, run on a small C64 model with CIA timers,
+VIC raster interrupts and ROM banking, and their writes are grouped into 50 Hz frames. From that register log sid2uze derives notes, instruments
 and effects for the Uzebox sound engine.
 
 Usage:
@@ -44,6 +46,8 @@ class Tune:
         self.name = ''
         self.song = 1          # sub-tune number (1-based)
         self.timing = 'VBI'    # 'CIA': the player expects a timer, not the 50 Hz frame
+        self.env = 'psid'      # 'c64': run on the C64 model (RSID, or play address 0)
+        self.clock = 'PAL'
 
 def psid_header(path):
     """The PSID/RSID header fields as a dict."""
@@ -56,9 +60,9 @@ def psid_header(path):
     text = lambda o: d[o:o + 32].split(b'\0')[0].decode('latin1')
     h = dict(magic=magic.decode(), version=ver, offset=off, load=load, init=init, play=play,
              songs=max(1, songs), start=start or 1, speed=speed,
-             name=text(0x16), author=text(0x36), released=text(0x56), clock='', model='', data=d)
+             name=text(0x16), author=text(0x36), released=text(0x56), clock='', model='', data=d, flags=0)
     if ver >= 2 and len(d) >= 0x78:
-        flags = struct.unpack('>H', d[0x76:0x78])[0]
+        flags = h['flags'] = struct.unpack('>H', d[0x76:0x78])[0]
         h['clock'] = ('', 'PAL', 'NTSC', 'PAL/NTSC')[(flags >> 2) & 3]
         h['model'] = ('', '6581', '8580', '6581/8580')[(flags >> 4) & 3]
     return h
@@ -84,8 +88,8 @@ def parse_songs(spec, songs, start):
 
 def load_psid(path, song=None):
     h = psid_header(path)
-    if h['magic'] == 'RSID':
-        raise SystemExit('%s: RSID tunes need a full C64 environment; not supported yet' % path)
+    if h['magic'] == 'RSID' and h['flags'] & 2:
+        raise SystemExit('%s: this RSID is a C64 BASIC program, which sid2uze cannot run' % path)
     d, load, init, play = h['data'], h['load'], h['init'], h['play']
     data = d[h['offset']:]
     if load == 0:
@@ -96,11 +100,12 @@ def load_psid(path, song=None):
     t = Tune()
     t.mem[load:load + len(data)] = data
     t.init_calls = [(init, n - 1)]
-    if play == 0:
-        raise SystemExit('%s: the tune installs its own interrupt (play address 0); not supported yet' % path)
     t.play = play
     t.name = h['name'] + (' #%d' % n if h['songs'] > 1 else '')
     t.song, t.timing = n, song_timing(h, n)
+    t.clock = 'NTSC' if h['clock'] == 'NTSC' else 'PAL'
+    if h['magic'] == 'RSID' or play == 0:
+        t.env, t.timing = 'c64', 'IRQ'    # the tune installs its own interrupt
     return t
 
 def load_ram(path, init, play):
@@ -143,14 +148,286 @@ class Runner:
 
 def capture(tune, frames):
     """Returns a list, per frame, of the ordered SID writes [(reg, value)]."""
+    if tune.env == 'c64':
+        return C64(tune).run(frames)
     r = Runner(tune)
     for a, acc in tune.init_calls: r.call(a, acc)
     log = []
+    if tune.timing == 'CIA':
+        # called from CIA 1 timer A: at the rate the tune sets ($DC04/5, read after
+        # every call, since some players change it), or the default 60 Hz
+        log = [[] for _ in range(frames)]
+        t, end = 0, frames * PAL_FRAME
+        while t < end:
+            r.writes = []
+            r.call(tune.play)
+            log[t // PAL_FRAME].extend(r.writes)
+            latch = r.mem[0xDC04] | r.mem[0xDC05] << 8
+            t += max(latch or 0x4025, 0x400) + 1
+        return log
     for _ in range(frames):
         r.writes = []
         r.call(tune.play)
         log.append(list(r.writes))
     return log
+
+# ------------------------------------------------------------------ C64 model (RSID)
+PAL_FRAME = 19656          # CPU cycles in a PAL frame: 312 lines x 63
+LINES, LINE_CYCLES = 312, 63
+NEVER = 1 << 62
+# read-modify-write opcodes with an absolute address: on the 6502 they write the
+# old value back before the new one, which is how ASL/INC/LSR $D019 acknowledge
+RMW_ABS = {0x0E, 0x1E, 0x2E, 0x3E, 0x4E, 0x5E, 0x6E, 0x7E, 0xCE, 0xDE, 0xEE, 0xFE}
+
+class CIA:
+    """6526 timers A and B (counting CPU cycles) and the interrupt control register.
+    Ports and time of day are plain registers: no keys, no joystick, clock stopped."""
+    def __init__(self, keyboard):
+        self.regs = bytearray(16)
+        self.latch = [0xFFFF, 0xFFFF]
+        self.count = [0xFFFF, 0xFFFF]   # counter while stopped
+        self.next = [NEVER, NEVER]      # cycle of the next underflow while running
+        self.oneshot = [False, False]
+        self.cr = [0, 0]
+        self.flags = self.mask = 0
+        self.keyboard = keyboard
+
+    def update(self, clock):
+        for i in (0, 1):
+            n = self.next[i]
+            while n <= clock:
+                self.flags |= 1 << i
+                if self.oneshot[i]:
+                    self.count[i] = self.latch[i]; self.cr[i] &= ~1; n = NEVER
+                else:
+                    n += max(self.latch[i], 16) + 1
+            self.next[i] = n
+
+    def counter(self, i, clock):
+        if self.next[i] == NEVER: return self.count[i]
+        return max(0, min(0xFFFF, self.next[i] - clock - 1))
+
+    def read(self, r, clock):
+        if 4 <= r <= 7:
+            v = self.counter((r - 4) >> 1, clock)
+            return v >> 8 if r & 1 else v & 0xFF
+        if r == 13:
+            v = self.flags
+            if v & self.mask: v |= 0x80
+            self.flags = 0
+            return v
+        if r in (14, 15): return self.cr[r - 14]
+        if r < 2 and self.keyboard: return 0xFF    # no key pressed, joysticks idle
+        return self.regs[r]
+
+    def write(self, r, v, clock):
+        self.regs[r] = v
+        if 4 <= r <= 7:
+            i = (r - 4) >> 1
+            if r & 1: self.latch[i] = (self.latch[i] & 0xFF) | v << 8
+            else:     self.latch[i] = (self.latch[i] & 0xFF00) | v
+            if r & 1 and self.next[i] == NEVER: self.count[i] = self.latch[i]
+        elif r == 13:
+            if v & 0x80: self.mask |= v & 0x1F
+            else:        self.mask &= ~v & 0x1F
+        elif r in (14, 15):
+            i = r - 14
+            c = self.latch[i] if v & 0x10 else self.counter(i, clock)
+            self.oneshot[i] = bool(v & 8)
+            # only phi2 counting: CNT pin and timer B counting A underflows never tick
+            if v & 1 and not v & (0x20 if i == 0 else 0x60):
+                self.next[i] = clock + c + 1
+            else:
+                self.next[i] = NEVER; self.count[i] = c
+            self.cr[i] = v & 0xEF
+
+    def event(self): return min(self.next)
+    def line(self): return bool(self.flags & self.mask)
+
+class VIC:
+    """Just the raster counter and the raster interrupt."""
+    def __init__(self):
+        self.regs = bytearray(64)
+        self.compare = 0x137; self.enable = 0; self.flags = 0
+        self.next = NEVER
+
+    def schedule(self, clock):
+        if self.compare >= LINES: self.next = NEVER; return
+        t = clock - clock % PAL_FRAME + self.compare * LINE_CYCLES
+        self.next = t if t > clock else t + PAL_FRAME
+
+    def update(self, clock):
+        while self.next <= clock:
+            self.flags |= 1; self.next += PAL_FRAME
+
+    def read(self, r, clock):
+        line = clock % PAL_FRAME // LINE_CYCLES
+        if r == 0x11: return (self.regs[0x11] & 0x7F) | (0x80 if line > 255 else 0)
+        if r == 0x12: return line & 0xFF
+        if r == 0x19: return self.flags | 0x70 | (0x80 if self.flags & self.enable else 0)
+        if r == 0x1A: return self.enable | 0xF0
+        return self.regs[r]
+
+    def write(self, r, v, clock):
+        self.regs[r] = v
+        if r == 0x11: self.compare = (self.compare & 0xFF) | (v & 0x80) << 1; self.schedule(clock)
+        elif r == 0x12: self.compare = (self.compare & 0x100) | v; self.schedule(clock)
+        elif r == 0x19: self.flags &= ~v & 0x0F
+        elif r == 0x1A: self.enable = v & 0x0F
+
+    def line(self): return bool(self.flags & self.enable)
+
+def stub_roms():
+    """Stand-ins for the BASIC and KERNAL ROMs (which can't be shipped): every
+    routine is an RTS, except the interrupt entry and exit code tunes rely on."""
+    kernal = bytearray([0x60]) * 0x2000
+    def put(a, *code): kernal[a - 0xE000:a - 0xE000 + len(code)] = bytes(code)
+    put(0xFF48, 0x48, 0x8A, 0x48, 0x98, 0x48,          # IRQ: PHA TXA PHA TYA PHA
+        0xBA, 0xBD, 0x04, 0x01, 0x29, 0x10,             # TSX LDA $0104,X AND #$10
+        0xF0, 0x03, 0x6C, 0x16, 0x03,                   # BEQ +3  JMP ($0316) (BRK)
+        0x6C, 0x14, 0x03)                               # JMP ($0314)
+    put(0xEA31, 0x4C, 0x7E, 0xEA)                       # (no keyboard scan) JMP $EA7E
+    put(0xEA7E, 0xAD, 0x0D, 0xDC,                       # LDA $DC0D (acknowledge CIA 1)
+        0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40)             # $EA81: PLA TAY PLA TAX PLA RTI
+    put(0xFE43, 0x78, 0x6C, 0x18, 0x03)                 # NMI: SEI JMP ($0318)
+    put(0xFE47, 0x48, 0x8A, 0x48, 0x98, 0x48,           # PHA TXA PHA TYA PHA
+        0xAD, 0x0D, 0xDD, 0x4C, 0xBC, 0xFE)             # LDA $DD0D JMP $FEBC
+    put(0xFEBC, 0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40)     # PLA TAY PLA TAX PLA RTI
+    put(0xFE66, 0x4C, 0x66, 0xFE)                       # BRK: the tune crashed; stop here
+    put(0xFFFA, 0x43, 0xFE, 0xE2, 0xFC, 0x48, 0xFF)     # NMI, RESET, IRQ vectors
+    return bytearray([0x60]) * 0x2000, kernal
+
+class C64Mem:
+    """64 KB RAM with the BASIC/KERNAL ROMs and I/O banked in by the $01 port."""
+    def __init__(self, c64, ram):
+        self.c64, self.ram = c64, ram
+        self.basic, self.kernal = stub_roms()
+
+    def __getitem__(self, a):
+        if a < 0xA000: return self.ram[a]
+        p = self.ram[1] & 7
+        if a < 0xC000: return self.basic[a - 0xA000] if p & 3 == 3 else self.ram[a]
+        if a < 0xD000: return self.ram[a]
+        if a < 0xE000: return self.c64.io_read(a) if p & 3 and p & 4 else self.ram[a]
+        return self.kernal[a - 0xE000] if p & 2 else self.ram[a]
+
+    def __setitem__(self, a, v):
+        if 0xD000 <= a < 0xE000:
+            p = self.ram[1] & 7
+            if p & 3 and p & 4: self.c64.io_write(a, v); return
+        self.ram[a] = v
+
+    def __len__(self): return 0x10000
+
+class C64:
+    """Enough of a C64 for RSID tunes: CPU, RAM, ROM banking, CIA 1 (IRQ) and
+    CIA 2 (NMI) timers and the VIC raster interrupt. SID writes are stamped with
+    the frame (1/50 s) they happen in."""
+    SENTINEL = 0xFFF0     # init returns here; the CPU then just waits for interrupts
+
+    def __init__(self, tune):
+        from py65.devices.mpu6502 import MPU
+        ram = bytearray(tune.mem)
+        self.mem = C64Mem(self, ram)
+        self.cia1, self.cia2, self.vic = CIA(True), CIA(False), VIC()
+        self.mpu = MPU(memory=self.mem)
+        self.tune = tune
+        self.log, self.frames = [], 0
+        self.dirty = True
+        self.rmw = False
+        self.unknown_ops = Counter()
+        # the state after the KERNAL's reset, as the RSID format describes it
+        ram[0], ram[1] = 0x2F, 0x37
+        ram[0x0314:0x031A] = bytes([0x31, 0xEA, 0x66, 0xFE, 0x47, 0xFE])
+        ram[0x02A6] = 0 if tune.clock == 'NTSC' else 1
+        self.cia1.write(4, 0x25, 0); self.cia1.write(5, 0x40, 0)    # 60 Hz
+        self.cia1.write(13, 0x81, 0); self.cia1.write(14, 0x11, 0)
+        self.vic.regs[0x11] = 0x9B; self.vic.schedule(0)
+
+    def io_read(self, a):
+        clock = self.mpu.processorCycles
+        self.sync(clock)
+        self.dirty = True     # reading $DC0D, $DD0D or $D019 acknowledges interrupts
+        v = self._io_read(a, clock)
+        if self.rmw: self.rmw = (a, v)
+        return v
+
+    def _io_read(self, a, clock):
+        if a < 0xD400: return self.vic.read(a & 0x3F, clock)
+        if a < 0xD800:
+            r = a & 0x1F
+            if r in (0x19, 0x1A): return 0xFF       # paddles
+            if r == 0x1B: return (clock * 0x41C64E6D + 12345) >> 16 & 0xFF   # osc 3: noise-like
+            if r == 0x1C: return 0
+            return 0
+        if a < 0xDC00: return self.mem.ram[a] | 0xF0  # colour RAM: low nybble only
+        if a < 0xDD00: return self.cia1.read(a & 0x0F, clock)
+        if a < 0xDE00: return self.cia2.read(a & 0x0F, clock)
+        return 0xFF
+
+    def io_write(self, a, v):
+        if self.rmw:
+            last, self.rmw = self.rmw, False
+            if type(last) is tuple and last[0] == a: self.io_write(a, last[1])
+        clock = self.mpu.processorCycles
+        self.sync(clock)
+        if a < 0xD400: self.vic.write(a & 0x3F, v, clock)
+        elif a < 0xD800:
+            f = clock // PAL_FRAME
+            if f < self.frames: self.log[f].append((a & 0x1F, v))
+        elif a < 0xDC00: self.mem.ram[a] = v
+        elif a < 0xDD00: self.cia1.write(a & 0x0F, v, clock)
+        elif a < 0xDE00: self.cia2.write(a & 0x0F, v, clock)
+        self.dirty = True
+
+    def sync(self, clock):
+        self.cia1.update(clock); self.cia2.update(clock); self.vic.update(clock)
+
+    def run(self, frames):
+        mpu, mem = self.mpu, self.mem
+        self.frames = frames
+        self.log = [[] for _ in range(frames)]
+        end = frames * PAL_FRAME
+        # init is entered like SYS from BASIC: interrupts on, A = song - 1
+        addr, acc = self.tune.init_calls[0]
+        ret = self.SENTINEL - 1
+        mpu.sp = 0xF6
+        mem.ram[0x1F7], mem.ram[0x1F8] = ret & 0xFF, ret >> 8
+        mpu.pc, mpu.a, mpu.p = addr, acc, 0x20
+        nmi_line = irq = False
+        nxt = 0
+        missing = {i for i, f in enumerate(mpu.instruct) if f.__name__ == 'inst_not_implemented'}
+        while True:
+            clock = mpu.processorCycles
+            if clock >= end: break
+            if clock >= nxt or self.dirty:
+                self.sync(clock)
+                nl = self.cia2.line()
+                if nl and not nmi_line: mpu.nmi()
+                nmi_line = nl
+                irq = self.cia1.line() or self.vic.line()
+                nxt = min(self.cia1.event(), self.cia2.event(), self.vic.next)
+                self.dirty = False
+            if irq and not mpu.p & 4:
+                mpu.irq(); continue
+            pc = mpu.pc
+            if pc != self.SENTINEL:
+                op = mem[pc]
+                if op in missing: self.unknown_ops[op] += 1
+                self.rmw = op in RMW_ABS
+                mpu.step()
+                if mpu.pc != pc: continue
+            # waiting (init returned, or a JMP * / branch-to-self loop): skip ahead to
+            # the next timer or raster event, unless nothing can interrupt any more
+            if nxt >= NEVER or (mpu.p & 4 and not self.cia2.mask):
+                if pc == 0xFE66 and mem.ram[1] & 2:
+                    print('warning: the tune crashed (BRK) at %.1f s' % (clock / PAL_FRAME / PAL_HZ))
+                break
+            mpu.processorCycles = max(nxt, clock + 1)
+        if self.unknown_ops:
+            print('warning: the tune uses 6502 opcodes the emulator lacks (%s); it may not play right'
+                  % ', '.join('$%02X' % o for o in sorted(self.unknown_ops)))
+        return self.log
 
 # ------------------------------------------------------------------ analysis
 def states(log):
@@ -770,6 +1047,13 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
             tail_cut = end - (last + int(MAX_TAIL * PAL_HZ))
             end = last + int(MAX_TAIL * PAL_HZ)
             loop = (loop[0], end - loop[0])
+    once = None
+    if not loop and notes:
+        # a song that plays once (as list reports it): end MAX_TAIL after its last note
+        # rather than keeping the silence up to the end of the capture
+        last = max(n['end'] for n in notes)
+        if last < frames - 10 * PAL_HZ:
+            end = once = last + int(MAX_TAIL * PAL_HZ)
     # instruments: drums (noise) first so drum note numbers = patch numbers
     keys = []
     for n in notes:
@@ -859,7 +1143,8 @@ def convert(tune, frames, out, cache=None, forced_loop=None):
     # report
     rep = []
     rep.append('tune: %s' % tune.name)
-    rep.append('loop: %s' % ('starts %.2f s, length %.2f s' % (loop[0] / PAL_HZ, loop[1] / PAL_HZ) if loop else 'none found in %.0f s (whole capture used)' % (frames / PAL_HZ)))
+    rep.append('loop: %s' % ('starts %.2f s, length %.2f s' % (loop[0] / PAL_HZ, loop[1] / PAL_HZ) if loop else 'none, the song plays once: %.1f s, then restarts' % (once / PAL_HZ) if once
+                else 'none found in %.0f s (whole capture used)' % (frames / PAL_HZ)))
     if loop and checked is not None and checked < loop[1]:
         rep.append('loop: only %.0f s of the repeat fit in the capture and were checked; the rest of the song may differ the next time round' % (checked / PAL_HZ))
     rep.append('notes: %d (voice 1 %d, voice 2 %d, voice 3 %d; %d drum hits)' % (len(notes),
@@ -907,7 +1192,11 @@ def song_summary(tune, frames):
     """One line about a sub-tune: notes, voices, and its length / loop."""
     log = capture(tune, frames)
     notes = describe_notes(voice_frames(log))
-    if not notes: return 'silent (no notes in %.0f s)' % (frames / PAL_HZ)
+    # samples are played by writing the volume register thousands of times a second
+    digi = sum(1 for f in log if sum(1 for reg, v in f if reg == 24) >= 4) >= 10
+    if not notes:
+        if digi: return 'digi samples only, no notes to convert'
+        return 'silent (no notes in %.0f s)' % (frames / PAL_HZ)
     loop, checked = find_any_loop(notes, frames)
     voices = sorted(set(n['voice'] + 1 for n in notes))
     drums = any(instrument_key(n)[0] == 'noise' for n in notes)
@@ -928,6 +1217,7 @@ def song_summary(tune, frames):
     else:
         n_in = len(notes)
         what = 'no loop found in %.0f s' % (frames / PAL_HZ)
+    if digi: what += ' (+ digi samples, not converted)'
     return '%5d  %-6s %-5s %s' % (n_in, ''.join(map(str, voices)), 'yes' if drums else 'no', what)
 
 def list_songs(path, frames):
@@ -936,22 +1226,25 @@ def list_songs(path, frames):
     print('  title    %s\n  author   %s\n  released %s' % (h['name'], h['author'], h['released']))
     extra = ', '.join(x for x in (h['clock'], h['model'] and 'SID ' + h['model']) if x)
     print('  songs    %d (start song %d)%s' % (h['songs'], h['start'], ', ' + extra if extra else ''))
-    if h['magic'] == 'RSID' or h['play'] == 0:
-        print('  (this tune needs a full C64 environment, which sid2uze does not emulate yet)')
+    if h['magic'] == 'RSID' and h['flags'] & 2:
+        print('  (a C64 BASIC program, which sid2uze cannot run)')
         return
     print('\n  song timing notes  voices drums length')
-    cia = False
+    kinds = set()
     for n in range(1, h['songs'] + 1):
         t = load_psid(path, n)
-        cia |= t.timing == 'CIA'
+        kinds.add(t.timing)
         print('  %4d %-6s %s' % (n, t.timing, song_summary(t, frames)))
     print('\n  * the loop was found from only the part of the repeat inside the capture; the rest\n'
-          '    of the song may differ when it comes round. No loop: convert uses the whole\n'
-          '    capture and restarts from the top. --loop START,LENGTH (seconds) sets a loop by hand.\n'
+          '    of the song may differ when it comes round. Plays once: convert ends it 2 s after\n'
+          '    the last note. No loop found: convert uses the whole capture. Both restart from the\n'
+          '    top. --loop START,LENGTH (seconds) sets a loop by hand.\n'
           '    A longer --seconds can find loops after long intros, but takes much longer.')
-    if cia:
-        print('\n  CIA: the player is driven by a timer, not the 50 Hz frame; sid2uze calls it once a\n'
-              '  frame, so these songs may play at the wrong speed.')
+    if 'CIA' in kinds:
+        print('\n  CIA: the player is called from a timer, at the rate it sets, not once a frame.')
+    if 'IRQ' in kinds:
+        print('\n  IRQ: the tune sets up its own interrupts and runs on sid2uze\'s C64 model. Digi\n'
+              '  samples and multi-speed detail can\'t be converted, only the notes.')
 
 def get_tune(a):
     if a.ram:
@@ -1016,8 +1309,6 @@ def main():
                 a.song = n
                 tune = get_tune(a)
                 print('== song %d -> %s%02d' % (n, out, n))
-            if tune.timing == 'CIA':
-                print('warning: song %d is CIA timed; it is played once a frame and may run at the wrong speed' % tune.song)
             o = '%s%02d' % (out, n) if len(songs) > 1 else out
             c = a.cache
             if c and len(songs) > 1:

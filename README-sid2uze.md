@@ -48,9 +48,10 @@ the file's details and, for each song, its timing, note count, voices, drums and
 A * marks a loop found from only part of the repeat (the capture holds the start of the
 second time round, not all of it): the rest of the song may differ when it comes round.
 Some players never repeat exactly (Last Ninja 2's later passes run at a slightly different
-length and transposition), so for those this "first pass" loop is the best there is. With
-no loop, convert uses the whole capture and restarts from the top; --loop START,LENGTH
-sets one by hand. A longer --seconds can find loops after long intros, but list and
+length and transposition), so for those this "first pass" loop is the best there is. A
+song that plays once ends --max-tail seconds (default 2) after its last note and restarts
+from the top. With no loop found, convert uses the whole capture and restarts from the
+top; --loop START,LENGTH sets one by hand. A longer --seconds can find loops after long intros, but list and
 convert get much slower (minutes per song at 900 s) and can report loops that aren't real.
 
 --song picks what to convert: one song (--song 3), a list (--song 1,4,7), a range
@@ -61,8 +62,40 @@ if --out is 6 characters or fewer), and --cache FILE becomes FILE01, FILE02, ...
 number is also added to the tune's name, e.g. "Bionic Commando #3". If one song's .uzt
 doesn't fit, its other files and the other songs are still written.
 
-The timing column is VBI for players called once a frame, which is how sid2uze runs them,
-or CIA for players driven by a timer: those may convert at the wrong speed.
+The timing column says how the player is driven:
+
+- VBI: called once a frame (50 Hz).
+- CIA: called from CIA 1 timer A, at the rate the tune sets (60 Hz if it sets none). This
+  includes multi-speed tunes, which get several calls a frame.
+- IRQ: an RSID tune, or a PSID with play address 0. The tune installs its own interrupts
+  and runs on a small C64 model (see below).
+
+## RSID tunes
+
+RSID files are tunes that need a real C64: raster or CIA interrupts they set up themselves,
+NMI digis, busy loops. sid2uze runs them on a small C64 model:
+
+- the CPU, RAM and the $01 banking of BASIC, KERNAL and I/O;
+- CIA 1 timers (IRQ) and CIA 2 timers (NMI), and the VIC raster counter and interrupt;
+- the KERNAL interrupt entry and exit code (the rest of the KERNAL is stubbed).
+
+The SID writes are grouped into 50 Hz frames by CPU cycle, so tunes on other interrupt
+rates keep their real speed. They convert like any other tune:
+
+    python3 sid2uze.py list RoboCop.sid
+    python3 sid2uze.py convert RoboCop.sid --song 2 --out robocop --uzt
+
+Limits:
+
+- Digi samples (played by fast $D418 volume writes) can't be converted; only the notes are.
+  `list` marks songs that use them, and songs that are only samples (RoboCop's speech and
+  effects, songs 6 and 7).
+- Fast multi-speed effects within a frame are reduced to one value per frame.
+- RSIDs written in C64 BASIC (BASIC flag set) aren't supported.
+- 6502 illegal opcodes aren't emulated; sid2uze warns if a tune uses them.
+
+Emulating every interrupt makes conversion slower than for PSIDs: about 45 s for
+5 minutes of a tune with an NMI digi, on a typical PC.
 
 ## Notes on UzeTracker conversions
 
@@ -159,7 +192,6 @@ UzeSynth or with uzerender.
 - SID attack/decay/sustain map to the patch's start volume and envelope speeds using
   the SID's timing tables; similar envelopes are merged.
 - Not reproduced (reported): filters, vibrato and sub-semitone bends, pulse-width
-  sweeps, hard sync, exact ring modulation. RSID tunes and tunes with play address 0
-  are not supported yet.
+  sweeps, hard sync, exact ring modulation, digi samples.
 
 GPL-3.0-or-later.
