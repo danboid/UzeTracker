@@ -356,3 +356,24 @@ Two patches for cuzebox-ex fix emulator issues that showed up. `cuzebox-ex-input
 at the start of their second and later 32 KB clusters. UzeFS writes a new cluster's first
 sector before linking the cluster in the FAT, and the emulator wrote a stale copy of that
 sector back over the file at the next directory update. Real SD cards aren't affected.
+
+To build cuzebox-ex with both patches on Linux, you need a C compiler, GNU Make and the SDL2
+and ALSA development libraries (on Debian or Ubuntu: `sudo apt install build-essential
+libsdl2-dev libasound2-dev`). From the folder that holds your UzeTracker clone:
+
+```sh
+git clone https://github.com/weber21w/cuzebox-ex.git
+cd cuzebox-ex
+git apply ../UzeTracker/cuzebox-ex-input-fixes.patch ../UzeTracker/cuzebox-ex-vfat-fix.patch
+make
+```
+
+This builds the `cuzebox` executable in the cuzebox-ex folder. To run UzeTracker:
+
+```sh
+./cuzebox ../UzeTracker/sd/UzeTracker.uze
+```
+
+The folder holding the `.uze` file becomes the emulated SD card, so the songs and patches
+in `sd/` show up in Disk Op. cuzebox-ex's own [building guide](https://github.com/weber21w/cuzebox-ex#building)
+covers Windows and macOS builds.
