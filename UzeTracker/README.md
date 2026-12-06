@@ -27,9 +27,9 @@ check out the [UzeSynth plugins](https://github.com/danboid/UzeSynth-DPF).
 | Needed | Why |
 |---|---|
 | **128K SPI RAM** (or more) | Song data: 80 patterns x 64 rows x 4 channels (255 patterns with more SPI RAM, e.g. UzeTang's 8 MB), 255 song positions, 64 patches, clipboards, export buffer |
-| **SD card, FAT16** | Songs, patch banks and exports (UzeFS) |
-| PS/2 keyboard + Uzebox keyboard interface, **controller port 2** | All editing, and the music keyboard |
-| SNES mouse **or joypad**, **controller port 1** (optional) | Pointer: click buttons, values, pattern cells, patch list and files |
+| **SD card, FAT16 format** | Songs, MIDI import, patch banks loading and exporting |
+| PS/2 keyboard + [Uzebox keyboard interface](https://uzebox.org/wiki/Uzebox_Keyboard_Interface), **controller port 2** | All editing, and the music keyboard |
+| [SNES mouse](https://uzebox.org/wiki/Uzebox_Mouse) **or joypad**, **controller port 1** (optional) | Pointer: click buttons, values, pattern cells, patch list and files |
 | [MIDI IN via the UART](https://uzebox.org/wiki/UART#UART_MIDI) (optional) | Play patches and record from a MIDI keyboard |
 
 Video is mode 80 (80x25 text) using UzeboxPC's mode 80 variant, whose inverse glyphs
