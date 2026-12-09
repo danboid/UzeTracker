@@ -1,8 +1,8 @@
 diff --git a/kernel/defines.h b/kernel/defines.h
-index e7bc589..e266e55 100644
+index 1a2ba0f..91db2ec 100644
 --- a/kernel/defines.h
 +++ b/kernel/defines.h
-@@ -169,6 +169,25 @@
+@@ -171,6 +171,25 @@
  		#define SNES_MOUSE 0
  	#endif
  	
@@ -28,25 +28,40 @@ index e7bc589..e266e55 100644
  	/*
  	 * Activates the MIDI-IN support. 
  	 * Not supported with video mode 2.
+@@ -513,6 +532,14 @@
+ 		#error NO_CHANNELS requires the VSYNC PCM output path or an application-supplied mixer.
+ 	#endif
+ 
++	#if NO_CHANNELS && PATCH_STREAM_CALLBACK != 0
++		#error PATCH_STREAM_CALLBACK needs the stock synth; it has no effect with NO_CHANNELS=1.
++	#endif
++
++	#if NO_CHANNELS && SONG_PLAYER == 0
++		#error SONG_PLAYER=0 needs the stock synth; NO_CHANNELS=1 already removes the song player.
++	#endif
++
+ 	#if SOUND_MIXER == MIXER_TYPE_INLINE
+ 		#define WAVE_CHANNELS		3
+ 		#define NOISE_CHANNELS		1
 diff --git a/kernel/uzebox.h b/kernel/uzebox.h
-index da87907..ef5c2b0 100644
+index 1aeb683..2934a5d 100644
 --- a/kernel/uzebox.h
 +++ b/kernel/uzebox.h
-@@ -117,6 +117,9 @@
+@@ -118,6 +118,9 @@
  	#endif
  	extern void ResumeSong();
  	extern void InitMusicPlayer(const struct PatchStruct *patchPointersParam);
 +	#if PATCH_STREAM_CALLBACK == 1
 +		extern const char* PatchStreamCallback(unsigned char channel,unsigned char patch); //user supplied
 +	#endif
- 	extern void EnableSoundEngine();
- 	extern void DisableSoundEngine();
  	extern void SetSongSpeed(u8 speed);
+ 	extern	 u8 GetSongSpeed();
+ 	extern bool IsSongPlaying();
 diff --git a/kernel/uzeboxSoundEngine.c b/kernel/uzeboxSoundEngine.c
-index 57f8f90..6ee4aa1 100644
+index 9b805c7..ee0ff42 100644
 --- a/kernel/uzeboxSoundEngine.c
 +++ b/kernel/uzeboxSoundEngine.c
-@@ -50,6 +50,22 @@
+@@ -52,6 +52,22 @@
  
  #define MIDI_NULL 0xfd
  
@@ -69,7 +84,7 @@ index 57f8f90..6ee4aa1 100644
  unsigned int ReadVarLen(const char **songPos);
  void SetTriggerCommonValues(Track *track, u8 volume, u8 note);
  
-@@ -295,7 +311,7 @@ void PatchCommand14(Track* track, char param){
+@@ -297,7 +313,7 @@ void PatchCommand14(Track* track, char param){
  			u8 command;
  			while(1){
  				track->patchCommandStreamPos-=3;
@@ -78,7 +93,7 @@ index 57f8f90..6ee4aa1 100644
  
  				//if we found the loop point or somehow reached the previous patch, exit
  				if(command==PC_LOOP_START || command==PATCH_END) break;				
-@@ -578,8 +594,8 @@ void ProcessMusic(void){
+@@ -580,8 +596,8 @@ void ProcessMusic(void){
  
  
  
@@ -89,7 +104,7 @@ index 57f8f90..6ee4aa1 100644
  
  		#if MUSIC_ENGINE == MIDI
  
-@@ -1053,7 +1069,7 @@ void ProcessMusic(void){
+@@ -1055,7 +1071,7 @@ void ProcessMusic(void){
  			//process all simultaneous events
  			while(track->patchCurrDeltaTime==track->patchNextDeltaTime){
  
@@ -98,7 +113,7 @@ index 57f8f90..6ee4aa1 100644
  				if(c1==PATCH_END){
  					//end of stream!
  					track->flags&=(~TRACK_FLAGS_PRIORITY);// priority=0;
-@@ -1061,14 +1077,14 @@ void ProcessMusic(void){
+@@ -1063,14 +1079,14 @@ void ProcessMusic(void){
  					break;
  
  				}else{
@@ -115,7 +130,7 @@ index 57f8f90..6ee4aa1 100644
  				track->patchCurrDeltaTime=0;
  			}
  
-@@ -1289,12 +1305,16 @@ void TriggerCommon(Track* track,u8 patch,u8 volume,u8 note){
+@@ -1291,12 +1307,16 @@ void TriggerCommon(Track* track,u8 patch,u8 volume,u8 note){
  		track->patchNo=patch;	
  	}
  

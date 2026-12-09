@@ -294,6 +294,9 @@ Copy `uzebox-kernel.patch` into the root of your Uzebox repository source tree a
 `git apply uzebox-kernel.patch`
 
 To patch your Uzebox kernel for use with UzeTracker. See below for details of what this patch does.
+The patch is made against the Uzebox master branch as of commit 0d8af44 (December 2026).
+The kernel files use Windows (CRLF) line endings and so does the patch, so don't resave it
+in an editor that changes them (`.gitattributes` marks it binary so git leaves it alone).
 
 Copy the UzeTracker dir within the UzeTracker repo into your uzebox/demos dir then run:
 
@@ -317,6 +320,9 @@ Two opt-in options. With the defaults the kernel behaves exactly as before.
   into a 64-byte per-channel buffer. All stream reads go through `PATCH_STREAM_READ()`.
 * `SONG_PLAYER=0`: leaves the song player out of `ProcessMusic` (about 500 bytes) for
   programs that sequence notes themselves.
+
+Both need the kernel's stock synth, so combining either with the kernel's `NO_CHANNELS=1`
+(which removes the synth) is a build error rather than being silently ignored.
 
 UzeTracker's copy of the mode 80 variant has one fix: the end-of-frame cursor restore
 is skipped while `m80_cursor` is NULL. The video interrupt runs before `main()`, and a
