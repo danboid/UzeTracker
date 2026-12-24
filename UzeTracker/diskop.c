@@ -612,6 +612,7 @@ static bool load_midi_file(const char* name){
 	song_len=(maxrow>>6)+1;
 	for(u8 i=0;i<song_len;i++) order_set(i,i);
 	base_of(name,song_name);
+	last_song_file[0]=0;   /* CTRL+S must not overwrite the previous song */
 	cur_pos=cur_row=cur_pat=0;
 	ui_status_P(trunc?PSTR("CUT: OUT OF PATTERNS"):PSTR("MIDI IMPORTED"));
 	return true;

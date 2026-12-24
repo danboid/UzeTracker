@@ -852,7 +852,7 @@ void editor_mouse(u8 pressed){
 extern char last_song_file[13];
 bool save_song_file(const char* name);
 static void quick_save(void){
-	if(!last_song_file[0]){ set_screen(SCREEN_DISK); ui_status_P(PSTR("SAVE WITH S FIRST")); return; }
+	if(!last_song_file[0]){ if(screen!=SCREEN_DISK) set_screen(SCREEN_DISK); ui_status_P(PSTR("SAVE WITH S FIRST")); return; }
 	save_song_file(last_song_file);
 }
 
