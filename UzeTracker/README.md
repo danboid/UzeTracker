@@ -128,6 +128,7 @@ releases the note.
 | Ctrl+U | Undo the last pattern edit |
 | Ctrl+A / Ctrl+Q, Alt+Z X C V | Mute channel / unmute all, toggle channels 1-4 |
 | Ctrl+S | Save song to its file |
+| Alt+N | Name the song (in the patch editor: the patch) |
 | Alt+D / Alt+S | Disk Op / patch editor (press again, Esc or joypad START to go back) |
 | Esc | Back to the pattern editor; clears the block mark |
 | Alt+O / Alt+K | Toggle key-off recording / clear current patch |
@@ -145,7 +146,7 @@ N/Esc), and name prompts show **OK / CANCEL** (keyboard: Enter / Esc).
 
 Left click presses panel buttons and the `-+` value buttons (right click = steps of 10),
 moves the pattern cursor (right click plays that row), selects patches in the list
-(right click previews), toggles channel mute on the channel header, and picks files in
+(right click previews), renames the song (its name in the panel), toggles channel mute on the channel header, and picks files in
 Disk Op (click again to load). `POS +/-` inserts (left) or deletes (right) a song position.
 Disk Op and the patch editor have an **EXIT** button at the right of their header line;
 clicking their panel button (DISK OP / PATCH ED) again also goes back.
@@ -237,6 +238,10 @@ page, and **EXIT**.
 | X | Export song as `NAME.INC` |
 | N | New song (keeps patches) |
 | R | Re-mount the card |
+
+Loading a song, importing a MIDI file or starting a new song asks first. If the song in memory
+has changes that are not saved, the question is `SONG NOT SAVED! LOSE CHANGES?`. A song file
+includes the patches, so edited or newly loaded patches count as changes too.
 
 At start-up, `PATCHES.INC` is loaded from the card if it exists.
 

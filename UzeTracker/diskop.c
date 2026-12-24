@@ -187,8 +187,7 @@ bool save_song_file(const char* name){
 	u8 fh; uzefs_res r;
 	player_stop();
 	song_store_header();
-	u8 np=pat_used_count();
-	sr_wr(A_HDR+H_NUMPAT,np);
+	u8 np=sr_rd(A_HDR+H_NUMPAT);
 	ui_status_P(PSTR("SAVING SONG..."));
 	lend_begin();
 	r=uzefs_open(&fh,name,UZEFS_O_WRITE|UZEFS_O_CREATE|UZEFS_O_TRUNC);
@@ -201,6 +200,7 @@ bool save_song_file(const char* name){
 	lend_end();
 	if(disk_err(r)) return false;
 	strcpy(last_song_file,name);
+	song_dirty=false;
 	ui_status_P(PSTR("SONG SAVED"));
 	return true;
 }
@@ -231,6 +231,7 @@ static bool load_song_file(const char* name){
 	cur_pos=0; cur_row=0; cur_pat=order_get(0);
 	if(disk_err(r)) return false;
 	strcpy(last_song_file,name);
+	song_dirty=false;
 	ui_status_P(PSTR("SONG LOADED"));
 	return true;
 }
@@ -673,6 +674,11 @@ static bool ask_name(const char* prompt_P,const char* ext_P,char* fname){
 	return true;
 }
 
+/* before anything that replaces the song: q, or a warning if it has unsaved changes */
+static bool ask_lose_P(const char* q){
+	return ask_yes_no_P(song_dirty?PSTR("SONG NOT SAVED! LOSE CHANGES?"):q);
+}
+
 static void do_action(u8 a){
 	char fn[13];
 	if(!sd_ok && a!=5){ ui_status_P(PSTR("NO SD CARD")); return; }
@@ -681,25 +687,25 @@ static void do_action(u8 a){
 			if(dir_sel>=dir_n) return;
 			dir_name(dir_sel,fn);
 			if(filt==0){
-				if(ask_yes_no_P(PSTR("LOAD SONG?"))) load_song_file(fn);
+				if(ask_lose_P(PSTR("LOAD SONG?"))) load_song_file(fn);
 			}else if(filt==2){
-				if(ask_yes_no_P(PSTR("IMPORT MIDI?"))){ ui_status_P(PSTR("IMPORTING...")); load_midi_file(fn); }
+				if(ask_lose_P(PSTR("IMPORT MIDI?"))){ ui_status_P(PSTR("IMPORTING...")); load_midi_file(fn); }
 			}else{
 				if(ask_yes_no_P(PSTR("LOAD PATCHES?"))) load_patches_file(fn);
 			}
-			redraw|=RD_ALL;
 			break;
-		case 1: if(ask_name(PSTR("SAVE SONG AS:"),PSTR("UZT"),fn) && save_song_file(fn)){ filt=0; dir_scan(); } redraw|=RD_ALL; break;
-		case 2: if(ask_name(PSTR("SAVE PATCHES AS:"),PSTR("INC"),fn) && save_patches_file(fn)){ filt=1; dir_scan(); } redraw|=RD_ALL; break;
-		case 3: if(ask_name(PSTR("EXPORT SONG AS:"),PSTR("INC"),fn) && export_song_file(fn)){ filt=1; dir_scan(); } redraw|=RD_ALL; break;
+		case 1: if(ask_name(PSTR("SAVE SONG AS:"),PSTR("UZT"),fn) && save_song_file(fn)){ filt=0; dir_scan(); } break;
+		case 2: if(ask_name(PSTR("SAVE PATCHES AS:"),PSTR("INC"),fn) && save_patches_file(fn)){ filt=1; dir_scan(); } break;
+		case 3: if(ask_name(PSTR("EXPORT SONG AS:"),PSTR("INC"),fn) && export_song_file(fn)){ filt=1; dir_scan(); } break;
 		case 4:
-			if(ask_yes_no_P(PSTR("NEW SONG?"))){
-				song_new(); cur_pos=cur_row=0; cur_pat=0; last_song_file[0]=0;
+			if(ask_lose_P(PSTR("NEW SONG?"))){
+				song_new(); cur_pos=cur_row=0; cur_pat=0; last_song_file[0]=0; song_dirty=false;
 				ui_status_P(PSTR("NEW SONG"));
 			}
-			redraw|=RD_ALL; break;
-		case 5: disk_mount(); dir_scan(); redraw|=RD_ALL; if(sd_ok) ui_status_P(PSTR("SD CARD MOUNTED")); else ui_status_P(PSTR("NO SD CARD")); break;
+			break;
+		case 5: disk_mount(); dir_scan(); if(sd_ok) ui_status_P(PSTR("SD CARD MOUNTED")); else ui_status_P(PSTR("NO SD CARD")); break;
 	}
+	redraw|=RD_ALL;
 }
 
 void diskop_key(const kev_t* ev){

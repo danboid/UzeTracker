@@ -132,6 +132,7 @@ void sr_read(u32 a,void* d,u16 n);
 void sr_write(u32 a,const void* s,u16 n);
 void sr_fill(u32 a,u8 v,u16 n);
 void sr_copy(u32 dst,u32 src,u16 n);
+extern bool song_dirty;            /* the song has changes that are not saved */
 
 /*---------------------------------------------------------------------------
  * Song
@@ -395,6 +396,7 @@ void patched_key(const kev_t* ev);
 void patched_mouse(u8 x,u8 y,u8 btn);
 extern u8 pe_line, pe_field;
 void rename_inst(void);
+void rename_song(void);
 void toggle_type(void);
 
 /* disk op */

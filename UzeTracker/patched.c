@@ -102,8 +102,7 @@ void rename_inst(void){
 	sr_read(a+INST_NAME,name,INST_NAMELEN); name[INST_NAMELEN]=0;
 	ui_status_P(PSTR("PATCH NAME:"));
 	if(text_input(13,24,name,INST_NAMELEN,false)){
-		char nb[INST_NAMELEN]; strncpy(nb,name,INST_NAMELEN);
-		sr_write(a+INST_NAME,nb,INST_NAMELEN);
+		sr_write(a+INST_NAME,name,INST_NAMELEN);
 	}
 	redraw|=RD_SCREEN|RD_PANEL;
 }

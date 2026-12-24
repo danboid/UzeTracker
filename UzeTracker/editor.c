@@ -171,7 +171,7 @@ static const char lbl_panel[] PROGMEM =
 
 typedef struct { u8 x,y,w,id; } hot_t;
 enum { HS_POS=1,HS_PAT,HS_LEN,HS_SPEED,HS_TEMPO, HS_PLAY,HS_STOP,HS_EDIT,HS_PLAYPAT,HS_REC,HS_DISK,
-       HS_PATCHED,HS_POSED,HS_HELP,HS_INST,HS_OCT,HS_STEP,HS_MULTI,HS_KEYOFF,HS_TYPE,HS_NAME, HS_RESTART };
+       HS_PATCHED,HS_POSED,HS_HELP,HS_INST,HS_OCT,HS_STEP,HS_MULTI,HS_KEYOFF,HS_TYPE,HS_NAME, HS_RESTART, HS_SONGNAME };
 
 static const hot_t hots[] PROGMEM = {
 	{13,1,2,HS_POS},{13,2,2,HS_PAT},{13,3,2,HS_LEN},{13,4,2,HS_SPEED},{13,5,2,HS_TEMPO},
@@ -180,7 +180,7 @@ static const hot_t hots[] PROGMEM = {
 	{18,3,9,HS_PATCHED},{28,3,9,HS_POSED},{38,3,10,HS_HELP},
 	{26,4,2,HS_OCT},{36,4,2,HS_STEP},{38,4,10,HS_RESTART},
 	{60,1,2,HS_INST},{65,1,10,HS_TYPE},{52,2,28,HS_NAME},
-	{52,4,9,HS_MULTI},{63,4,14,HS_KEYOFF},
+	{52,4,9,HS_MULTI},{63,4,14,HS_KEYOFF},{66,3,13,HS_SONGNAME},
 };
 
 static const char btn_txt[] PROGMEM =
@@ -376,40 +376,54 @@ static s8 choice_hit(u8 pressed){
 
 u8 text_input(u8 x,u8 y,char* buf,u8 maxlen,bool upper){
 	u8 len=strlen(buf);
+	s8 h;
 	kev_t ev;
 	choice_draw(x+maxlen+2,PSTR(" OK "),PSTR(" CANCEL "));
-	for(;;){
+	do{
 		ui_putsn(x,y,buf,maxlen+1,0);
 		ui_putc(x+len,y,len<maxlen?' ':buf[len-1],INV);
-		s8 h=choice_hit(idle_frame());
-		if(h>=0){ ui_status_P(PSTR("")); return h; }
-		while(kbd_get(&ev)){
+		h=choice_hit(idle_frame());
+		while(h<0 && kbd_get(&ev)){
 			if(ev.flags&KEV_UP) continue;
-			if(ev.key==K_ENTER || ev.key==K_KPENTER){ ui_status_P(PSTR("")); return 1; }
-			if(ev.key==K_ESC){ ui_status_P(PSTR("")); return 0; }
-			if(ev.key==K_BKSP){ if(len) buf[--len]=0; continue; }
-			char c=kbd_ascii(ev.key,ev.mods);
-			if(c && len<maxlen){
-				if(upper && c>='a' && c<='z') c-=32;
-				buf[len++]=c; buf[len]=0;
+			if(ev.key==K_ENTER || ev.key==K_KPENTER) h=1;
+			else if(ev.key==K_ESC) h=0;
+			else if(ev.key==K_BKSP){ if(len) buf[--len]=0; }
+			else{
+				char c=kbd_ascii(ev.key,ev.mods);
+				if(c && len<maxlen){
+					if(upper && c>='a' && c<='z') c-=32;
+					buf[len++]=c; buf[len]=0;
+				}
 			}
 		}
-	}
+	}while(h<0);
+	ui_status_P(PSTR(""));
+	return h;
 }
 
 bool ask_yes_no_P(const char* q){
+	s8 h;
 	kev_t ev;
 	ui_clear_rows(24,1);
 	choice_draw(ui_puts_P(1,24,q,0)+1,PSTR(" YES "),PSTR(" NO "));
-	for(;;){
-		s8 h=choice_hit(idle_frame());
-		if(h>=0){ ui_status_P(PSTR("")); return h; }
-		while(kbd_get(&ev)){
+	do{
+		h=choice_hit(idle_frame());
+		while(h<0 && kbd_get(&ev)){
 			if(ev.flags&KEV_UP) continue;
-			if(ev.key==K_Y || ev.key==K_ENTER){ ui_status_P(PSTR("")); return true; }
-			if(ev.key==K_N || ev.key==K_ESC){ ui_status_P(PSTR("")); return false; }
+			if(ev.key==K_Y || ev.key==K_ENTER) h=1;
+			if(ev.key==K_N || ev.key==K_ESC) h=0;
 		}
-	}
+	}while(h<0);
+	ui_status_P(PSTR(""));
+	return h;
+}
+
+void rename_song(void){
+	char nm[SONG_NAMELEN+1];
+	strcpy(nm,song_name);
+	if(!strcmp_P(nm,PSTR("untitled"))) nm[0]=0;
+	ui_status_P(PSTR("SONG NAME:"));
+	if(text_input(12,24,nm,SONG_NAMELEN,false) && nm[0]){ strcpy(song_name,nm); song_dirty=true; }
 }
 
 /*---------------------------------------------------------------------------
@@ -547,6 +561,7 @@ static u8 clamp_add(u8 v,s8 d,u8 lo,u8 hi){
 }
 
 static void change_value(u8 id,s8 d){
+	if((id>=HS_LEN && id<=HS_TEMPO) || id==HS_RESTART) song_dirty=true;
 	switch(id){
 		case HS_POS: cur_pos=clamp_add(cur_pos,d,0,song_len-1); cur_row=0; break;
 		case HS_PAT: order_set(cur_pos,clamp_add(order_get(cur_pos),d,0,MAX_PATTERNS-1)); break;
@@ -572,7 +587,7 @@ static void pos_insdel(bool del){
 	if(del){
 		if(song_len<=1) return;
 		for(u8 i=cur_pos;i<song_len-1;i++) order_set(i,order_get(i+1));
-		song_len--;
+		song_len--; song_dirty=true;
 		if(cur_pos>=song_len) cur_pos=song_len-1;
 		if(song_restart>=song_len) song_restart=0;
 	}else{
@@ -646,6 +661,7 @@ void editor_key(const kev_t* ev){
 		switch(key){
 			case K_D: set_screen(SCREEN_DISK); return;
 			case K_S: set_screen(SCREEN_PATCH); return;
+			case K_N: if(screen==SCREEN_PATCH) break; rename_song(); return;   /* there it names the patch */
 			case K_Z: case K_X: case K_C: case K_V:
 				ch_mute^=1<<(key==K_Z?0:key==K_X?1:key==K_C?2:3); redraw|=RD_SCREEN; return;
 			case K_O: keyoff_rec=!keyoff_rec; return;
@@ -779,6 +795,7 @@ static void hotspot(u8 id,bool first,u8 btn){
 		case HS_KEYOFF:  keyoff_rec=!keyoff_rec; break;
 		case HS_TYPE:    toggle_type(); break;
 		case HS_NAME:    rename_inst(); break;
+		case HS_SONGNAME: rename_song(); break;
 	}
 }
 
@@ -836,7 +853,7 @@ extern char last_song_file[13];
 bool save_song_file(const char* name);
 static void quick_save(void){
 	if(!last_song_file[0]){ set_screen(SCREEN_DISK); ui_status_P(PSTR("SAVE WITH S FIRST")); return; }
-	if(save_song_file(last_song_file)) ui_status_P(PSTR("SONG SAVED"));
+	save_song_file(last_song_file);
 }
 
 void editor_init(void){

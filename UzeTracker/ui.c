@@ -140,9 +140,19 @@ void ui_status(const char* s){
  * SPI RAM helpers
  *-------------------------------------------------------------------------*/
 u8   sr_rd(u32 a){ return SpiRamReadU8((u8)(a>>16),(u16)a); }
-void sr_wr(u32 a,u8 v){ SpiRamWriteU8((u8)(a>>16),(u16)a,v); }
+
 void sr_read(u32 a,void* d,u16 n){ SpiRamReadInto((u8)(a>>16),(u16)a,d,n); }
-void sr_write(u32 a,const void* s,u16 n){ SpiRamWriteFrom((u8)(a>>16),(u16)a,(void*)s,n); }
+
+/* Every change to the song's positions, patches and patterns goes through here, so
+   this is the one place that notices unsaved changes. The header (page 0), the undo,
+   clipboard and file list area and the export/parser area are not part of the song. */
+bool song_dirty;
+void sr_write(u32 a,const void* s,u16 n){
+	u16 p=a>>8;
+	if(p && (p<(A_UNDO>>8) || p>=(A_PAT>>8)) && (p<(A_LOOPINFO>>8) || p>=(A_PAT_HI>>8))) song_dirty=true;
+	SpiRamWriteFrom((u8)(a>>16),(u16)a,(void*)s,n);
+}
+void sr_wr(u32 a,u8 v){ sr_write(a,&v,1); }
 u8 max_pat;
 
 /* patterns 0-79 below 128K, the rest from A_PAT_HI */

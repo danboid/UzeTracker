@@ -40,6 +40,7 @@ int main(void){
 	editor_init();
 	if(!sd_ok) ui_status_P(PSTR("NO SD CARD"));
 	else{ ui_status_P(PSTR("UzeTracker " VERSION_STR)); diskop_autoload(); }
+	song_dirty=false;
 
 	kev_t ev;
 	u8 pmode=PLAY_STOP;
