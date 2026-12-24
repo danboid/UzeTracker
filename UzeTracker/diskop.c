@@ -60,7 +60,7 @@ static uzefs_res sr_file(u8 fh,u32 a,u16 n,bool wr){
 	while(n){
 		u16 c=n>64?64:n;
 		if(wr){ sr_read(a,buf,c); r=uzefs_write(fh,buf,c,&done); }
-		else{ r=uzefs_read(fh,buf,c,&done); sr_write(a,buf,done); }
+		else{ r=uzefs_read(fh,buf,c,&done); if(done) sr_write(a,buf,done); }   /* a length of 0 would write 64K */
 		if(r) return r;
 		sr_got+=done;
 		if(done<c) break;
