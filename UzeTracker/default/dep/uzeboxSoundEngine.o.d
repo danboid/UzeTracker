@@ -8,9 +8,9 @@ uzeboxSoundEngine.o: ../../../kernel/uzeboxSoundEngine.c \
  /usr/lib/avr/include/stdlib.h /usr/lib/gcc/avr/5.4.0/include/stddef.h \
  /usr/lib/avr/include/avr/pgmspace.h ../../../kernel/uzebox.h \
  ../../../kernel/defines.h \
- /home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.def.h \
+ /home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.def.h \
  ../../../kernel/kernel.h \
- /home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.h
+ /home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.h
 
 /usr/lib/gcc/avr/5.4.0/include/stdbool.h:
 
@@ -46,8 +46,8 @@ uzeboxSoundEngine.o: ../../../kernel/uzeboxSoundEngine.c \
 
 ../../../kernel/defines.h:
 
-/home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.def.h:
+/home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.def.h:
 
 ../../../kernel/kernel.h:
 
-/home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.h:
+/home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.h:

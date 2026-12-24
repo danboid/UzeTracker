@@ -8,9 +8,9 @@ diskop.o: ../diskop.c ../tracker.h \
  /usr/lib/avr/include/avr/lock.h /usr/lib/avr/include/avr/pgmspace.h \
  /usr/lib/gcc/avr/5.4.0/include/stddef.h ../../../kernel/uzebox.h \
  ../../../kernel/defines.h \
- /home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.def.h \
+ /home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.def.h \
  ../../../kernel/kernel.h \
- /home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.h \
+ /home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.h \
  ../../../kernel/spiram.h /usr/lib/avr/include/string.h \
  ../../../kernel/uzefs/uzefs.h ../../../kernel/uzefs/uzefs_conf.h
 
@@ -48,11 +48,11 @@ diskop.o: ../diskop.c ../tracker.h \
 
 ../../../kernel/defines.h:
 
-/home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.def.h:
+/home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.def.h:
 
 ../../../kernel/kernel.h:
 
-/home/dan/src/uzebox/demos/UzeTracker/customVideoMode80/videoMode.h:
+/home/dan/src/uzebox/UzeTracker/UzeTracker/customVideoMode80/videoMode.h:
 
 ../../../kernel/spiram.h:
 
