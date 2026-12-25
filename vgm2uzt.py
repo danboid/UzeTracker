@@ -182,7 +182,9 @@ def run_apu(vgm, fps):
     nframes = int((vgm['total'] - phase) // spf) + 1
     p1, p2, tri, noi = Pulse(True), Pulse(False), Triangle(), Noise()
     pulses = (p1, p2)
-    enabled = 0
+    # channels start enabled: some VGMs (Castlevania's Vampire Killer) were logged after the
+    # game set $4015 and never write it; a VGM that does write it does so before any note
+    enabled = 0x0F
     dmc_rate, dmc_addr, dmc_len, dmc_loop = 0, 0xC000, 1, False
     dmc_until = -1.0                             # CPU cycle the current sample ends
     rates = DMC_PAL if vgm['pal'] else DMC_NTSC
