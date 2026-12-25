@@ -13,12 +13,12 @@ more information and example commands.
 
 <img src="UzeTracker.png" alt="UzeTracker v1.2" />
 
-(UzeTracker has been ported to SDL)[https://github.com/danboid/UzeTracker-SDL]. It has packages available for Linux, Windows, macOS and DOS.
+[UzeTracker has been ported to SDL](https://github.com/danboid/UzeTracker-SDL). It has packages available for Linux, Windows, macOS and DOS.
 
 If you would prefer to compose for the Uzebox using your favourite sequencer or DAW,
 check out the [UzeSynth plugins](https://github.com/danboid/UzeSynth-DPF).
 
-Discuss UzeTracker and (download more .uzt files here)[https://uzebox.org/forums/viewtopic.php?t=11956].
+Discuss UzeTracker and [download more .uzt files here](https://uzebox.org/forums/viewtopic.php?t=11956).
 
 ## Hardware
 
