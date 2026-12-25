@@ -5,7 +5,8 @@ music for Uzebox games with the Uzebox sound engine. It edits the same format of
 as Uzebox games and exports songs in the Uzebox kernel's own music format.
 
 UzeTracker includes `sid2uze.py`, a Python tool that converts C64 `.sid` music to UzeTracker
-`.uzt` songs (and to MIDI files and Uzebox patch banks).
+`.uzt` songs (and to MIDI files and Uzebox patch banks), and `vgm2uzt.py`, which converts
+NES music logged as VGM/VGZ files to `.uzt` songs (see README-vgm2uzt.md).
 
 The Uzebox sound engine is missing a few features and filters of the SID so don't expect
 perfect conversions, especially if the tracks are quite complex. See README-sid2uze.md for

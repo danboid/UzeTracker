@@ -766,12 +766,23 @@ def uzt_patch_bytes(k):
     b[32:32 + len(st)] = st
     return bytes(b), len(cmds)
 
-def write_uzt(path, title, sev, order, loop, end):
+def write_uzt(path, title, sev, order, loop, end, patch_bytes=None, tempo=None, hz=PAL_HZ,
+              note_volume=False, note_cuts=False, unit='C64 frames'):
     """Write a UzeTracker song: patch slots 0-63 from the instruments, the notes on a row
     grid at one tick per C64 frame (tempo 125, speed = frames per row), split into 64-row
     patterns with repeats shared, and the restart position at the loop start.
     sev: (frame, 'pc', ch, patch) / (frame, 'on', ch, note, vol) in C64 frames.
-    Returns report lines."""
+    Returns report lines.
+    Other converters (vgm2uzt) pass their own patch_bytes(key) -> (128-byte slot, commands),
+    the tracker tempo for their frame rate (hz frames a second, called unit in the report)
+    and note_volume=True to give each note its own volume (vol 1-127, as Cxx); at most 64
+    instruments then, as there is no closest-patch merging for their keys. note_cuts=True
+    (with note_volume) writes note-offs as OFF + EC0 (the kernel ignores a plain note-off
+    while the envelope is still moving), puts ones that fall inside a row on it as ECx
+    (cut at tick x), and moves ones that can't get an effect to the next row instead of
+    dropping them."""
+    patch_bytes = patch_bytes or uzt_patch_bytes
+    tempo = tempo or UZT_TEMPO
     rep = []
     # --- instruments: at most 64 slots; extra ones play on the nearest kept one
     use = Counter()
@@ -784,8 +795,8 @@ def write_uzt(path, title, sev, order, loop, end):
         t, _, ch, note, vol = e
         if ch in UZT_MUTE:                            # --uzt-mute: leave the channel empty
             muted += vol > 0; continue
-        if vol: use[cur[ch]] += 1; evs.append((t, ch, note, cur[ch]))
-        else: evs.append((t, ch, UZT_OFF, cur.get(ch, 0)))
+        if vol: use[cur[ch]] += 1; evs.append((t, ch, note, cur[ch], vol))
+        else: evs.append((t, ch, UZT_OFF, cur.get(ch, 0), 0))
     # with muted channels, patches only they used get no slot
     cand = [i for i in range(len(order)) if use[i] or not UZT_MUTE]
     if UZT_MUTE:
@@ -811,7 +822,7 @@ def write_uzt(path, title, sev, order, loop, end):
     inst = bytearray()
     long_patches = []
     for i, k in enumerate(slots):
-        b, n = uzt_patch_bytes(k)
+        b, n = patch_bytes(k)
         inst += b
         if n > UZT_PLAYCMDS: long_patches.append((i, n))
     for i in range(len(slots), UZT_MAXINST):           # empty slots as the tracker makes them
@@ -820,7 +831,7 @@ def write_uzt(path, title, sev, order, loop, end):
         rep.append('UZT: patches longer than the %d commands the tracker plays: %s'
                    % (UZT_PLAYCMDS, ', '.join('%02d (%d)' % x for x in long_patches)))
     # --- row grid
-    ons = [(t, ch) for t, ch, n, p in evs if n != UZT_OFF]
+    ons = [(t, ch) for t, ch, n, p, v in evs if n != UZT_OFF]
     ls = loop[0] if loop else 0
     def place(g, origin):
         rowof = lambda t: (t - origin) // g
@@ -828,7 +839,7 @@ def write_uzt(path, title, sev, order, loop, end):
         end_row = round((end - origin) / g)
         rows = {}
         dropped = delayed = lifted = flams = 0
-        for t, ch, note, p in evs:
+        for t, ch, note, p, vol in evs:
             r = rowof(t)
             if r >= end_row: continue
             tick = (t - origin) % g
@@ -841,28 +852,64 @@ def write_uzt(path, title, sev, order, loop, end):
                     else:
                         dropped += 1; continue
                 if note < 12: note += 12; lifted += 1
-                row[ch] = (min(note, 127), remap[p], tick)
+                row[ch] = (min(note, 127), remap[p], tick, vol)
                 if tick: delayed += 1
             elif not row[ch]:
-                row[ch] = (UZT_OFF, remap[p], tick)
+                row[ch] = (UZT_OFF, remap[p], tick, 0)
+            elif note_cuts and tick and row[ch][0] != UZT_OFF and len(row[ch]) == 4:
+                row[ch] = row[ch] + (tick,)           # the note ends inside its own row
         return rows, ls_row, end_row, dropped, delayed, lifted, flams
     # --- patterns: intro rows [0, ls_row), then the loop [ls_row, end_row)
+    lost_vol = [0]; late_off = [0]; snapped = [0]
     def build(L):
         pats, index, orders = [], {}, []
+        lost_vol[0] = late_off[0] = snapped[0] = 0
         rows, ls_row, end_row = placed[:3]
         for a, b in ((0, ls_row), (ls_row, end_row)):
             for c0 in range(a, b, L):
                 n = min(L, b - c0)
                 pat = bytearray(UZT_ROWS * 16)
                 last = [None] * 4                     # instrument written so far in this pattern
+                vel = [None] * 4                      # the tracker's note volume, as far as known
                 for r in range(n):
                     row = rows.get(c0 + r)
                     if not row: continue
                     for ch, cell in enumerate(row):
                         if not cell: continue
-                        note, p, tick = cell
+                        note, p, tick, nv = cell[:4]
                         o = r * 16 + ch * 4
                         pat[o] = 60 if (ch == 3 and note != UZT_OFF) else note
+                        if note_volume:
+                            # an instrument resets the volume to 127; Cxx sets vel = 2 * xx
+                            if note == UZT_OFF:
+                                # the kernel ignores a note-off while the envelope moves, so
+                                # note_cuts also cut the sound: OFF + EC0, or ECx inside a row
+                                if note_cuts:
+                                    if tick: pat[o] = 0
+                                    pat[o + 2], pat[o + 3] = 0xE, 0xC0 | min(15, tick)
+                                continue
+                            cut = cell[4] if len(cell) > 4 else 0
+                            if last[ch] != p:
+                                pat[o + 1] = p + 1; last[ch] = p; vel[ch] = 127
+                            want = min(127, max(2, nv)) // 2 * 2 if nv < 127 else 127
+                            if tick and abs(want - vel[ch]) > 32:
+                                # one effect per cell: a note far louder than wanted is worse
+                                # than one played on the row start, tick frames early
+                                tick = 0; snapped[0] += 1
+                            if tick:
+                                pat[o + 2], pat[o + 3] = 0xE, 0xD0 | tick
+                                if vel[ch] != want: lost_vol[0] += 1
+                            elif vel[ch] != want:
+                                pat[o + 2], pat[o + 3] = 0xC, min(0x40, want // 2) if want < 127 else 0x40
+                                vel[ch] = want
+                            elif cut:
+                                pat[o + 2], pat[o + 3] = 0xE, 0xC0 | min(15, cut); cut = 0
+                            if cut:                   # no room for the cut: note-off on the next row
+                                nr = rows.get(c0 + r + 1)
+                                if r + 1 < n and not (nr and nr[ch]):
+                                    pat[o + 16], pat[o + 18], pat[o + 19] = UZT_OFF, 0xE, 0xC0
+                                late_off[0] += 1
+                            continue
                         if note != UZT_OFF and last[ch] != p:
                             pat[o + 1] = p + 1; last[ch] = p
                             if not tick: pat[o + 2], pat[o + 3] = 0xC, (UZT_VOLUME + 1) // 2
@@ -894,7 +941,7 @@ def write_uzt(path, title, sev, order, loop, end):
                          'Without repeats, %d patterns hold about %.0f s of this song; pick a shorter part '
                          'with --loop START,LENGTH or --seconds'
                          % (need + (UZT_MAXPAT, more, UZT_MAXORD, UZT_MAXPAT,
-                                    min(UZT_MAXPAT, UZT_MAXORD) * 64 * gmax / PAL_HZ)))
+                                    min(UZT_MAXPAT, UZT_MAXORD) * 64 * gmax / hz)))
     g, origin, L = fits
     rows, ls_row, end_row, dropped, delayed, lifted, flams = placed
     if g != grids[0][0]:
@@ -911,11 +958,19 @@ def write_uzt(path, title, sev, order, loop, end):
     if sep and len(title) > 20: title = base[:20 - len(sep + num)].rstrip() + sep + num
     nm = title.encode('ascii', 'replace')[:20]
     hdr[4:4 + len(nm)] = nm
-    hdr[24], hdr[25], hdr[26], hdr[27], hdr[28] = len(orders), restart, g, UZT_TEMPO, len(pats)
+    hdr[24], hdr[25], hdr[26], hdr[27], hdr[28] = len(orders), restart, g, tempo, len(pats)
     ordb = bytearray(0x100); ordb[:len(orders)] = bytes(orders)     # 0x100-0x1FF, 128 used
     open(path, 'wb').write(bytes(hdr) + bytes(ordb) + bytes(inst) + b''.join(pats))
-    rep.append('UZT: speed %d (%d C64 frames a row), tempo %d, %d rows, %d positions, %d patterns (%d-row), restart at %d, note volume %d'
-               % (g, g, UZT_TEMPO, end_row, len(orders), len(pats), L, restart, UZT_VOLUME))
+    rep.append('UZT: speed %d (%d %s a row), tempo %d, %d rows, %d positions, %d patterns (%d-row), restart at %d, %s'
+               % (g, g, unit, tempo, end_row, len(orders), len(pats), L, restart,
+                  'volume per note' if note_volume else 'note volume %d' % UZT_VOLUME))
+    if lost_vol[0]:
+        rep.append('UZT: %d delayed notes (EDx) keep a nearby volume: one effect per cell' % lost_vol[0])
+    if snapped[0]:
+        rep.append('UZT: %d notes moved onto their row start to keep their volume (one effect per cell)'
+                   % snapped[0])
+    if late_off[0]:
+        rep.append('UZT: %d notes shorter than a row end on the next row (their cell has another effect)' % late_off[0])
     if len(pats) > UZT_RAM_PATTERNS['128k']:
         rep.append('UZT: %d patterns: needs more than 128 KB of SPI RAM (UzeTang); a 128 KB Uzebox loads up to 80'
                    % len(pats))
