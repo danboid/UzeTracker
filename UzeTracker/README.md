@@ -1,17 +1,12 @@
 # UzeTracker
 
-A native ProTracker 2.3 style music tracker that runs **on the Uzebox** and makes
-music for Uzebox games with the Uzebox sound engine. It edits the same patches games
-use (`patches.inc`) and exports songs in the kernel's own music format, so a game
-plays them with the stock kernel:
-
-```c
-InitMusicPlayer(patches);   // patches .inc saved by UzeTracker
-StartSong(song_mysong);     // song .inc exported by UzeTracker
-```
+A ProTracker 2.3 style music tracker that runs **natively on the Uzebox** and makes
+music for Uzebox games with the Uzebox sound engine. It edits the same format of patches
+as Uzebox games and exports songs in the Uzebox kernel's own music format.
 
 UzeTracker includes `sid2uze.py`, a Python tool that converts C64 `.sid` music to UzeTracker
-`.uzt` songs (and to MIDI files and Uzebox patch banks).
+`.uzt` songs (and to MIDI files and Uzebox patch banks), and `vgm2uzt.py`, which converts
+NES music logged as VGM/VGZ files to `.uzt` songs (see README-vgm2uzt.md).
 
 The Uzebox sound engine is missing a few features and filters of the SID so don't expect
 perfect conversions, especially if the tracks are quite complex. See README-sid2uze.md for
@@ -19,8 +14,12 @@ more information and example commands.
 
 <img src="UzeTracker.png" alt="UzeTracker v1.2" />
 
+[UzeTracker has been ported to SDL](https://github.com/danboid/UzeTracker-SDL). It has packages available for Linux, Windows, macOS and DOS.
+
 If you would prefer to compose for the Uzebox using your favourite sequencer or DAW,
 check out the [UzeSynth plugins](https://github.com/danboid/UzeSynth-DPF).
+
+Discuss UzeTracker and [download more .uzt files here](https://uzebox.org/forums/viewtopic.php?t=11956).
 
 ## Hardware
 

@@ -1,6 +1,6 @@
 # UzeTracker
 
-A native ProTracker 2.3 style music tracker that runs **natively on the Uzebox** and makes
+A ProTracker 2.3 style music tracker that runs **natively on the Uzebox** and makes
 music for Uzebox games with the Uzebox sound engine. It edits the same format of patches
 as Uzebox games and exports songs in the Uzebox kernel's own music format.
 
